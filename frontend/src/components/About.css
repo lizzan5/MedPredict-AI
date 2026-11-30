@@ -1,0 +1,435 @@
+
+/* HERO SECTION */
+
+.about-hero {
+  text-align: center;
+  padding: 45px 30px;
+  background: linear-gradient(
+    135deg,
+    #102d38,
+    #131f32 75%
+  );
+  border: 1px solid #20545b;
+  border-radius: 20px;
+  margin-bottom: 28px;
+}
+
+.about-brand-icon {
+  display: grid;
+  place-items: center;
+  width: 85px;
+  height: 85px;
+  margin: 0 auto 25px;
+  background: #14b8a620;
+  border: 1px solid #14b8a640;
+  border-radius: 22px;
+  color: #2dd4bf;
+}
+
+.about-hero h1 {
+  font-size: clamp(35px, 5vw, 52px);
+  letter-spacing: -2px;
+  margin: 15px 0;
+}
+
+.about-hero h2 {
+  font-size: 21px;
+  font-weight: 500;
+  color: #cbd5e1;
+  margin-bottom: 20px;
+}
+
+.about-hero p {
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.9;
+  max-width: 650px;
+  margin: auto;
+}
+
+.about-tags {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.about-tags span {
+  background: #14b8a615;
+  border: 1px solid #14b8a630;
+  color: #5eead4;
+  border-radius: 30px;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+/* STATISTICS */
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+/* SECTION HEADINGS */
+
+.about-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.about-section-title svg {
+  color: #2dd4bf;
+  flex-shrink: 0;
+}
+
+.about-section-title h2 {
+  margin: 0;
+}
+
+.about-description {
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* OBJECTIVES */
+
+.objective-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.objective-list > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #0f192b;
+  border: 1px solid #263449;
+  padding: 16px;
+  border-radius: 9px;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.objective-list svg {
+  color: #2dd4bf;
+  flex-shrink: 0;
+}
+
+/* TECHNOLOGY STACK */
+
+.technology-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.technology-card {
+  background: #0f192b;
+  border: 1px solid #263449;
+  padding: 24px 15px;
+  border-radius: 12px;
+  text-align: center;
+  transition: 0.25s;
+}
+
+.technology-card:hover {
+  transform: translateY(-4px);
+  border-color: #14b8a660;
+}
+
+.technology-icon {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 15px;
+  background: #14b8a615;
+  color: #2dd4bf;
+  border-radius: 13px;
+}
+
+.technology-card h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.technology-card p {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* SYSTEM ARCHITECTURE */
+
+.architecture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 30px 15px;
+  margin-top: 25px;
+  background: #0b1120;
+  border: 1px solid #263449;
+  border-radius: 12px;
+}
+
+.architecture-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.architecture-node {
+  background: #131f32;
+  border: 1px solid #14b8a640;
+  border-radius: 12px;
+  padding: 25px 15px;
+  text-align: center;
+  flex: 1;
+  max-width: 210px;
+}
+
+.architecture-node svg {
+  color: #2dd4bf;
+  margin-bottom: 15px;
+}
+
+.architecture-node h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.architecture-node p {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.architecture-arrow {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.database-node {
+  width: 210px;
+}
+
+/* DATASET INFORMATION */
+
+.dataset-details {
+  margin-top: 25px;
+  border: 1px solid #263449;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.dataset-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 17px 20px;
+  border-bottom: 1px solid #263449;
+  font-size: 13px;
+}
+
+.dataset-row:last-child {
+  border-bottom: none;
+}
+
+.dataset-row:nth-child(odd) {
+  background: #0f192b;
+}
+
+.dataset-row span {
+  color: #94a3b8;
+}
+
+.dataset-row strong {
+  color: #2dd4bf;
+  text-align: right;
+}
+
+.dataset-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #2dd4bf;
+  text-decoration: none;
+  background: #14b8a615;
+  border: 1px solid #14b8a640;
+  padding: 12px 18px;
+  border-radius: 8px;
+  margin-top: 22px;
+  font-size: 13px;
+}
+
+.dataset-link:hover {
+  background: #14b8a630;
+}
+
+/* METHODOLOGY TIMELINE */
+
+.methodology-timeline {
+  margin-top: 25px;
+}
+
+.methodology-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 28px;
+}
+
+.methodology-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 42px;
+  bottom: 0;
+  left: 21px;
+  width: 1px;
+  background: #14b8a640;
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #14b8a615;
+  border: 1px solid #14b8a640;
+  color: #2dd4bf;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+  background: #0f192b;
+  border: 1px solid #263449;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.step-content h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.step-content p {
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* LIMITATIONS */
+
+.limitations-panel {
+  border-color: #eab30835;
+}
+
+.limitations-panel .about-section-title svg {
+  color: #e5c76b;
+}
+
+.limitations-panel ul {
+  padding-left: 20px;
+  color: #cbd5e1;
+}
+
+.limitations-panel li {
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+
+.limitations-panel li::marker {
+  color: #e5c76b;
+}
+
+/* FOOTER */
+
+.about-footer {
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.about-footer svg {
+  color: #2dd4bf;
+  margin-bottom: 15px;
+}
+
+.about-footer h3 {
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.about-footer p {
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 15px;
+}
+
+.about-footer span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+  .technology-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .about-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .technology-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .objective-list {
+    grid-template-columns: 1fr;
+  }
+
+  .architecture-row {
+    flex-direction: column;
+  }
+
+  .architecture-row .architecture-arrow {
+    transform: rotate(90deg);
+  }
+
+  .architecture-node {
+    width: 100%;
+  }
+
+  .about-hero {
+    padding: 30px 20px;
+  }
+
+  .about-hero h2 {
+    font-size: 17px;
+  }
+
+  .dataset-row {
+    padding: 14px;
+    font-size: 12px;
+  }
+}

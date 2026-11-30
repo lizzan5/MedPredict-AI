@@ -1,0 +1,306 @@
+
+/* PAGE HEADING */
+
+.performance-heading {
+  margin-bottom: 25px;
+}
+
+.performance-heading h1 {
+  font-size: 34px;
+  letter-spacing: -1px;
+  margin: 12px 0;
+}
+
+.performance-heading p {
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* WARNING */
+
+.performance-warning {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px;
+  background: #eab30809;
+  border: 1px solid #eab30830;
+  border-radius: 10px;
+  color: #e5c76b;
+  margin-bottom: 25px;
+}
+
+.performance-warning svg {
+  flex-shrink: 0;
+}
+
+.performance-warning p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* MODEL SELECTOR */
+
+.model-selector {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.model-selector-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.model-selector-info > svg {
+  color: #2dd4bf;
+  flex-shrink: 0;
+}
+
+.model-selector-info h2 {
+  margin-bottom: 6px;
+}
+
+.model-selector select {
+  background: #0b1120;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+  border-radius: 9px;
+  padding: 13px 16px;
+  font-size: 14px;
+  min-width: 200px;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.model-selector select:focus {
+  outline: 1px solid #14b8a6;
+}
+
+/* METRIC CARDS */
+
+.performance-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.performance-stats h2 {
+  font-size: 30px;
+}
+
+/* CHART */
+
+.performance-chart {
+  width: 100%;
+  min-width: 0;
+  margin-top: 30px;
+}
+
+/* LEADERBOARD */
+
+.leaderboard-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.leaderboard-heading svg {
+  color: #f59e0b;
+}
+
+.leaderboard-heading h2 {
+  margin: 0;
+}
+
+.performance-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 25px;
+}
+
+.performance-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.performance-table th {
+  background: #0f192b;
+  padding: 16px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.performance-table td {
+  padding: 19px 16px;
+  border-bottom: 1px solid #263449;
+  color: #2dd4bf;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.performance-table tr:hover td {
+  background: #1e293b70;
+}
+
+.model-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  color: #f1f5f9;
+}
+
+.selected-model {
+  background: #14b8a615;
+  border: 1px solid #14b8a630;
+  color: #2dd4bf;
+  border-radius: 5px;
+  padding: 4px 7px;
+  font-size: 10px;
+}
+
+/* VISUALIZATION CARDS */
+
+.visualization-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 25px;
+}
+
+.visualization-card {
+  padding: 18px;
+  background: #0f192b;
+  border: 1px solid #263449;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.visualization-card h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.visualization-card p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #94a3b8;
+  margin-bottom: 18px;
+}
+
+.visualization-card img {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: contain;
+  background: white;
+  border-radius: 8px;
+  transition: 0.2s;
+}
+
+.visualization-card img:hover {
+  opacity: 0.9;
+}
+
+.image-placeholder {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #64748b;
+  background: #0b1120;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.image-placeholder small {
+  font-size: 11px;
+}
+
+/* METRIC EXPLANATIONS */
+
+.metric-explanations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.metric-explanations > div {
+  padding: 20px;
+  background: #0f192b;
+  border: 1px solid #263449;
+  border-radius: 10px;
+}
+
+.metric-explanations h3 {
+  color: #2dd4bf;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.metric-explanations p {
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* LOADING */
+
+.performance-loading {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  color: #94a3b8;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+  .performance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .visualization-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .performance-heading h1 {
+    font-size: 26px;
+  }
+
+  .model-selector {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .metric-explanations {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-stats {
+    gap: 10px;
+  }
+
+  .performance-stats h2 {
+    font-size: 24px;
+  }
+}
