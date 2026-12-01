@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pathlib import Path
-
+import os
 import pandas as pd
 
 from predict import predict_disease, symptoms, model
@@ -17,6 +17,7 @@ from database import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "false").lower() == "true"
 
 app = FastAPI(
     title="MedPredict AI API",
@@ -28,10 +29,15 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    *[
+        origin.strip()
+        for origin in os.getenv("FRONTEND_URL", "").split(",")
+        if origin.strip()
+    ],
 ],
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE"],
@@ -91,7 +97,7 @@ def predict(request: PredictionRequest):
             request.symptoms
         )
 
-        if request.save_history:
+        if request.save_history and not PUBLIC_DEMO:
             save_prediction(
                 request.symptoms,
                 str(prediction),
@@ -101,7 +107,7 @@ def predict(request: PredictionRequest):
         return {
             "prediction": str(prediction),
             "top_predictions": top_predictions,
-            "saved": request.save_history,
+            "saved": request.save_history and not PUBLIC_DEMO,
             "disclaimer": (
                 "Educational demonstration only. "
                 "Not a medical diagnosis."
@@ -117,6 +123,11 @@ def predict(request: PredictionRequest):
 
 @app.get("/api/history")
 def prediction_history():
+    if PUBLIC_DEMO:
+       raise HTTPException(
+          status_code=403,
+          detail="History is disabled in the public demo."
+     )
 
     records = get_history()
 
@@ -134,6 +145,11 @@ def prediction_history():
 
 @app.delete("/api/history")
 def delete_history():
+    if PUBLIC_DEMO:
+       raise HTTPException(
+          status_code=403,
+          detail="History is disabled in the public demo."
+       )
 
     clear_history()
 
