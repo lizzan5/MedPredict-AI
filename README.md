@@ -13,6 +13,26 @@ SQLite database.
 
 > Educational project only. Not intended for medical diagnosis.
 
+
+
+## Live Demo
+
+- Live Website: https://med-predict-ai-sage.vercel.app/
+- Backend API: https://medpredict-ai-rfou.onrender.com
+- API Documentation: https://medpredict-ai-rfou.onrender.com/docs
+
+The frontend is deployed on Vercel and the backend
+is deployed on Render.
+
+Prediction history is intentionally disabled in the
+public version to protect user privacy.
+
+The backend may take some time to respond after inactivity.
+
+This application is an educational demonstration only
+and is not intended for medical diagnosis.
+
+
 ## Features
 
 - Interactive dashboard
