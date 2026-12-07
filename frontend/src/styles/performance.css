@@ -1,0 +1,2018 @@
+
+/* ========================================
+   MEDPREDICT AI V2
+   PERFORMANCE DASHBOARD
+======================================== */
+
+.v2-performance-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+
+  --perf-bg: #080f1e;
+  --perf-surface: #111d30;
+  --perf-hover: #17263b;
+  --perf-border: #263449;
+  --perf-primary: #0d9488;
+  --perf-accent: #2dd4bf;
+  --perf-text: #f8fafc;
+  --perf-muted: #94a3b8;
+  --perf-success: #4ade80;
+  --perf-warning: #fbbf24;
+  --perf-danger: #f87171;
+}
+
+.v2-performance-page .v2-panel {
+  padding: 24px;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  justify-content: flex-start;
+}
+
+.v2-performance-page h1,
+.v2-performance-page h2,
+.v2-performance-page h3,
+.v2-performance-page h4,
+.v2-performance-page p {
+  margin: 0;
+}
+
+.v2-performance-page button,
+.v2-performance-page input,
+.v2-performance-page select {
+  font: inherit;
+}
+
+
+/* ========================================
+   PERFORMANCE HERO
+======================================== */
+
+.v2-performance-hero {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: center;
+  gap: 32px;
+  padding: 36px;
+  border: 1px solid #24505a;
+  border-radius: 18px;
+
+  background:
+    radial-gradient(
+      circle at 85% 30%,
+      rgba(13, 148, 136, 0.19),
+      transparent 45%
+    ),
+    linear-gradient(
+      135deg,
+      #111d30,
+      #102c35
+    );
+
+  overflow: hidden;
+}
+
+.v2-performance-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  min-width: 0;
+}
+
+.v2-performance-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--perf-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.v2-performance-hero h1 {
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+  color: var(--perf-text);
+}
+
+.v2-performance-hero-content > p {
+  max-width: 620px;
+  color: var(--perf-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.v2-performance-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.v2-performance-hero-tags > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid rgba(45, 212, 191, 0.2);
+  border-radius: 8px;
+  background: rgba(13, 148, 136, 0.08);
+  color: #b8e6e1;
+  font-size: 12px;
+}
+
+.v2-performance-hero-tags svg {
+  flex-shrink: 0;
+  color: var(--perf-accent);
+}
+
+.v2-performance-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.v2-performance-hero-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  min-width: 0;
+}
+
+.v2-performance-hero-ring {
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  border-radius: 50%;
+  background: rgba(13, 148, 136, 0.1);
+  color: var(--perf-accent);
+  box-shadow:
+    0 0 0 12px rgba(45, 212, 191, 0.04),
+    0 0 0 24px rgba(45, 212, 191, 0.025);
+  margin: 22px 0;
+}
+
+.v2-performance-hero-visual > span {
+  font-size: 13px;
+  color: var(--perf-muted);
+}
+
+.v2-performance-hero-visual > strong {
+  font-size: clamp(30px, 3.5vw, 44px);
+  font-weight: 750;
+  letter-spacing: -1.5px;
+  color: var(--perf-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-performance-hero-visual > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+
+/* ========================================
+   BENCHMARK NOTICE
+======================================== */
+
+.v2-performance-benchmark-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid rgba(245, 158, 11, 0.24);
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.v2-performance-benchmark-notice > svg {
+  flex-shrink: 0;
+  color: var(--perf-warning);
+}
+
+.v2-performance-benchmark-notice strong {
+  display: block;
+  color: var(--perf-warning);
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.v2-performance-benchmark-notice p {
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+
+/* ========================================
+   SHARED SECTION HEADERS
+======================================== */
+
+.v2-performance-section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.v2-performance-section-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(45, 212, 191, 0.12);
+  border-radius: 12px;
+  background: rgba(13, 148, 136, 0.13);
+  color: var(--perf-accent);
+}
+
+.v2-performance-section-header h2 {
+  font-size: 19px;
+  font-weight: 650;
+  color: var(--perf-text);
+  line-height: 1.4;
+}
+
+.v2-performance-section-header p {
+  margin-top: 5px;
+  color: var(--perf-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   PERFORMANCE OVERVIEW
+======================================== */
+
+.v2-performance-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.v2-performance-overview > 
+.v2-performance-section-header {
+  margin-bottom: 0;
+}
+
+.v2-performance-primary-model {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(
+    120deg,
+    rgba(13, 148, 136, 0.13),
+    var(--perf-surface)
+  );
+}
+
+.v2-performance-primary-icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: rgba(13, 148, 136, 0.16);
+  color: var(--perf-accent);
+}
+
+.v2-performance-primary-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.v2-performance-primary-details > span,
+.v2-performance-primary-accuracy > span {
+  display: block;
+  color: var(--perf-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.v2-performance-primary-details h3 {
+  color: var(--perf-text);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.v2-performance-primary-details p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 7px;
+}
+
+.v2-performance-primary-accuracy {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.v2-performance-primary-accuracy strong {
+  color: var(--perf-accent);
+  font-size: 29px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ========================================
+   PERFORMANCE METRIC CARDS
+======================================== */
+
+.v2-performance-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.v2-performance-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 20px;
+  border: 1px solid var(--perf-border);
+  border-radius: 14px;
+  background: var(--perf-surface);
+  min-width: 0;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.v2-performance-metric:hover {
+  border-color: #365568;
+  transform: translateY(-2px);
+}
+
+.v2-performance-metric-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2-performance-metric-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(45, 212, 191, 0.08);
+  color: var(--perf-accent);
+}
+
+.v2-performance-metric-label {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--perf-muted);
+  line-height: 1.5;
+}
+
+.v2-performance-metric-value {
+  color: var(--perf-text);
+  font-size: clamp(23px, 2vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.v2-performance-metric-description {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.v2-performance-metric-primary
+.v2-performance-metric-value {
+  color: var(--perf-accent);
+}
+
+.v2-performance-metric-success
+.v2-performance-metric-value,
+.v2-performance-metric-success
+.v2-performance-metric-icon {
+  color: var(--perf-success);
+}
+
+.v2-performance-metric-danger
+.v2-performance-metric-value,
+.v2-performance-metric-danger
+.v2-performance-metric-icon {
+  color: var(--perf-danger);
+}
+
+
+/* ========================================
+   DATASET SPLIT SUMMARY
+======================================== */
+
+.v2-performance-split-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.v2-performance-split-grid +
+.v2-performance-split-grid {
+  margin-top: 16px;
+}
+
+.v2-performance-split {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--perf-border);
+  border-radius: 10px;
+  background: rgba(8, 15, 30, 0.5);
+}
+
+.v2-performance-split > span {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-performance-split > strong {
+  color: var(--perf-accent);
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-performance-split > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   SHARED INFORMATION BOX
+======================================== */
+
+.v2-performance-information {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px;
+  margin-top: 22px;
+  border: 1px solid var(--perf-border);
+  border-radius: 10px;
+  background: rgba(8, 15, 30, 0.55);
+}
+
+.v2-performance-information > svg {
+  flex-shrink: 0;
+  color: var(--perf-accent);
+}
+
+.v2-performance-information strong {
+  display: block;
+  color: #e2e8f0;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.v2-performance-information p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.v2-performance-information p + p {
+  margin-top: 8px;
+}
+
+.v2-performance-overview >
+.v2-performance-information {
+  margin-top: 0;
+}
+
+
+/* ========================================
+   MODEL COMPARISON CONTROLS
+======================================== */
+
+.v2-comparison-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.v2-comparison-search,
+.v2-comparison-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--perf-border);
+  border-radius: 9px;
+  background: var(--perf-bg);
+}
+
+.v2-comparison-search {
+  flex: 1;
+  min-width: 180px;
+}
+
+.v2-comparison-search > svg,
+.v2-comparison-filter > svg {
+  flex-shrink: 0;
+  color: var(--perf-muted);
+}
+
+.v2-comparison-search input,
+.v2-comparison-filter select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--perf-text);
+  font-size: 13px;
+}
+
+.v2-comparison-search input::placeholder {
+  color: #64748b;
+}
+
+.v2-comparison-search:focus-within,
+.v2-comparison-filter:focus-within {
+  border-color: var(--perf-accent);
+}
+
+.v2-comparison-filter select {
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.v2-comparison-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-comparison-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.v2-comparison-legend svg {
+  color: var(--perf-warning);
+}
+
+
+/* ========================================
+   MODEL COMPARISON TABLE
+======================================== */
+
+.v2-comparison-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--perf-border);
+  border-radius: 11px;
+  scrollbar-width: thin;
+  scrollbar-color: #334155 var(--perf-bg);
+}
+
+.v2-comparison-table {
+  width: 100%;
+  min-width: 1450px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-comparison-table thead {
+  background: #0c1627;
+}
+
+.v2-comparison-table thead th {
+  padding: 16px 14px;
+  color: var(--perf-muted);
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--perf-border);
+}
+
+.v2-comparison-table tbody td,
+.v2-comparison-table tbody th {
+  padding: 17px 14px;
+  border-bottom: 1px solid var(--perf-border);
+  white-space: nowrap;
+  vertical-align: middle;
+  color: #cbd5e1;
+}
+
+.v2-comparison-table tbody tr:last-child td,
+.v2-comparison-table tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.v2-comparison-table tbody tr:hover {
+  background: rgba(148, 163, 184, 0.045);
+}
+
+.v2-comparison-table tbody
+.v2-comparison-primary-row {
+  background: rgba(13, 148, 136, 0.08);
+}
+
+.v2-table-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.v2-table-sort-button:hover,
+.v2-table-sort-active {
+  color: var(--perf-accent);
+}
+
+.v2-comparison-model {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2-comparison-model-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.v2-comparison-model strong {
+  display: block;
+  color: var(--perf-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.v2-comparison-primary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  color: var(--perf-accent);
+  font-size: 10px;
+}
+
+.v2-comparison-type {
+  display: inline-block;
+  padding: 5px 8px;
+  border: 1px solid var(--perf-border);
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.05);
+  color: var(--perf-muted);
+  font-size: 11px;
+}
+
+.v2-comparison-cell-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v2-comparison-best-cell
+.v2-comparison-cell-value {
+  color: var(--perf-accent);
+  font-weight: 650;
+}
+
+.v2-comparison-best-cell svg {
+  color: var(--perf-warning);
+  flex-shrink: 0;
+}
+
+.v2-comparison-gap {
+  font-weight: 550;
+}
+
+.v2-comparison-gap-positive {
+  color: var(--perf-success);
+}
+
+.v2-comparison-gap-negative {
+  color: var(--perf-danger);
+}
+
+.v2-comparison-gap-neutral {
+  color: var(--perf-muted);
+}
+
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+.v2-comparison-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 45px 20px;
+  min-height: 220px;
+  border: 1px dashed var(--perf-border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.v2-comparison-empty > svg {
+  color: var(--perf-muted);
+}
+
+.v2-comparison-empty h3 {
+  font-size: 17px;
+  color: var(--perf-text);
+}
+
+.v2-comparison-empty p {
+  font-size: 13px;
+  color: var(--perf-muted);
+  line-height: 1.7;
+}
+
+
+/* ========================================
+   ACCURACY CHART CONTROLS
+======================================== */
+
+.v2-accuracy-chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.v2-chart-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 180px;
+}
+
+.v2-chart-control-group label {
+  color: var(--perf-muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.v2-chart-control-group select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 13px;
+  border: 1px solid var(--perf-border);
+  border-radius: 8px;
+  background: var(--perf-bg);
+  color: var(--perf-text);
+  color-scheme: dark;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.v2-chart-control-group select:focus {
+  outline: none;
+  border-color: var(--perf-accent);
+}
+
+
+/* ========================================
+   ACCURACY SUMMARY CARDS
+======================================== */
+
+.v2-accuracy-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.v2-accuracy-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--perf-border);
+  border-radius: 11px;
+  background: var(--perf-bg);
+}
+
+.v2-accuracy-summary-card > svg {
+  color: var(--perf-accent);
+}
+
+.v2-accuracy-summary-card > span {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-accuracy-summary-card > strong {
+  color: var(--perf-accent);
+  font-size: 25px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-accuracy-summary-card > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   CHART SCALE NOTICE
+======================================== */
+
+.v2-accuracy-scale-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.v2-accuracy-scale-notice > svg {
+  color: var(--perf-warning);
+  flex-shrink: 0;
+}
+
+.v2-accuracy-scale-notice > p {
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* ========================================
+   SHARED CHART CONTAINERS
+======================================== */
+
+.v2-accuracy-chart-container,
+.v2-evaluation-chart-container,
+.v2-disease-chart-container {
+  width: 100%;
+  min-width: 0;
+  margin: 10px 0 18px;
+}
+
+.v2-performance-page .recharts-wrapper {
+  max-width: 100%;
+}
+
+.v2-performance-page .recharts-surface {
+  outline: none;
+}
+
+
+/* ========================================
+   CUSTOM CHART TOOLTIP
+======================================== */
+
+.v2-performance-tooltip {
+  min-width: 190px;
+  max-width: 280px;
+  padding: 15px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0b1424;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.v2-performance-tooltip h4 {
+  color: var(--perf-text);
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+
+.v2-tooltip-primary {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--perf-accent);
+  font-size: 11px;
+}
+
+.v2-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 8px;
+}
+
+.v2-tooltip-row > span {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-tooltip-row > strong {
+  color: var(--perf-accent);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-performance-tooltip p {
+  margin-top: 8px;
+  color: var(--perf-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   ACCURACY CHART LEGEND
+======================================== */
+
+.v2-accuracy-chart-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--perf-border);
+  border-radius: 10px;
+  background: var(--perf-bg);
+}
+
+.v2-accuracy-legend-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.v2-accuracy-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.v2-accuracy-legend-primary {
+  color: var(--perf-accent);
+  font-size: 10px;
+}
+
+.v2-accuracy-range-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.v2-accuracy-range-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px;
+  border: 1px solid var(--perf-border);
+  border-radius: 10px;
+  background: var(--perf-bg);
+}
+
+.v2-accuracy-range-summary span {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-accuracy-range-summary strong {
+  color: var(--perf-text);
+  font-size: 14px;
+}
+
+.v2-accuracy-range-summary p {
+  color: var(--perf-accent);
+  font-size: 22px;
+  font-weight: 650;
+}
+
+
+/* ========================================
+   EVALUATION METRICS
+======================================== */
+
+.v2-evaluation-model-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid var(--perf-border);
+  border-radius: 10px;
+  background: var(--perf-bg);
+  margin-bottom: 16px;
+}
+
+.v2-evaluation-model-label > svg {
+  color: var(--perf-accent);
+  flex-shrink: 0;
+}
+
+.v2-evaluation-model-label span {
+  display: block;
+  color: var(--perf-muted);
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+
+.v2-evaluation-model-label strong {
+  color: var(--perf-text);
+  font-size: 14px;
+}
+
+.v2-evaluation-metric-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.v2-evaluation-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--perf-border);
+  border-radius: 10px;
+  background: var(--perf-bg);
+}
+
+.v2-evaluation-metric-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-evaluation-metric-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.v2-evaluation-metric-heading h3 {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--perf-text);
+}
+
+.v2-evaluation-metric-heading strong {
+  color: var(--perf-accent);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-evaluation-metric-track,
+.v2-outcome-legend-track,
+.v2-disease-metric-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #263449;
+}
+
+.v2-evaluation-metric-fill,
+.v2-outcome-legend-fill,
+.v2-disease-metric-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.v2-evaluation-metric-item > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+
+/* ========================================
+   TOP-K ACCURACY
+======================================== */
+
+.v2-evaluation-topk {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--perf-border);
+}
+
+.v2-evaluation-topk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.v2-evaluation-topk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 18px;
+  border: 1px solid rgba(45, 212, 191, 0.18);
+  border-radius: 12px;
+  background: rgba(13, 148, 136, 0.05);
+}
+
+.v2-evaluation-topk-card > span {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-evaluation-topk-card > strong {
+  color: var(--perf-accent);
+  font-size: 27px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-evaluation-topk-card > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* ========================================
+   PREDICTION OUTCOME CARDS
+======================================== */
+
+.v2-outcome-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.v2-outcome-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 18px;
+  border: 1px solid var(--perf-border);
+  border-radius: 11px;
+  background: var(--perf-bg);
+}
+
+.v2-outcome-metric-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(45, 212, 191, 0.08);
+  color: var(--perf-accent);
+}
+
+.v2-outcome-metric > span {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-outcome-metric > strong {
+  color: var(--perf-text);
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-outcome-metric > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.v2-outcome-metric-success > strong,
+.v2-outcome-metric-success
+.v2-outcome-metric-icon {
+  color: var(--perf-success);
+}
+
+.v2-outcome-metric-danger > strong,
+.v2-outcome-metric-danger
+.v2-outcome-metric-icon {
+  color: var(--perf-danger);
+}
+
+.v2-outcome-metric-warning > strong,
+.v2-outcome-metric-warning
+.v2-outcome-metric-icon {
+  color: var(--perf-warning);
+}
+
+
+/* ========================================
+   DOUGHNUT CHART
+======================================== */
+
+.v2-outcome-chart-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 24px;
+  margin: 24px 0;
+}
+
+.v2-outcome-chart-container {
+  min-width: 0;
+  width: 100%;
+}
+
+.v2-outcome-chart {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.v2-outcome-chart-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-outcome-chart-center > span {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-outcome-chart-center > strong {
+  color: var(--perf-accent);
+  font-size: 34px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-outcome-chart-center > p {
+  color: var(--perf-muted);
+  font-size: 11px;
+}
+
+.v2-outcome-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.v2-outcome-legend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--perf-border);
+  border-radius: 12px;
+  background: var(--perf-bg);
+}
+
+.v2-outcome-legend-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2-outcome-legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.v2-outcome-legend-heading h3 {
+  color: var(--perf-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.v2-outcome-legend-item > strong {
+  color: var(--perf-text);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.v2-outcome-legend-item > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+
+/* ========================================
+   PREDICTION DISTRIBUTION
+======================================== */
+
+.v2-outcome-distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--perf-border);
+  border-radius: 11px;
+  background: var(--perf-bg);
+}
+
+.v2-outcome-distribution h3 {
+  color: var(--perf-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.v2-outcome-distribution-track {
+  width: 100%;
+}
+
+.v2-outcome-correct-fill,
+.v2-outcome-incorrect-fill {
+  flex-shrink: 0;
+  height: 100%;
+}
+
+.v2-outcome-distribution-labels {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.v2-outcome-distribution-labels > span:first-child {
+  color: var(--perf-success);
+}
+
+.v2-outcome-distribution-labels > span:last-child {
+  color: var(--perf-danger);
+}
+
+
+/* ========================================
+   DISEASE PERFORMANCE SUMMARY
+======================================== */
+
+.v2-disease-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.v2-disease-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 18px;
+  border: 1px solid var(--perf-border);
+  border-radius: 11px;
+  background: var(--perf-bg);
+}
+
+.v2-disease-summary-card > svg {
+  color: var(--perf-accent);
+}
+
+.v2-disease-summary-card > span {
+  color: var(--perf-muted);
+  font-size: 12px;
+}
+
+.v2-disease-summary-card > strong {
+  color: var(--perf-text);
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-disease-summary-card > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   WEAKEST DISEASE CARD
+======================================== */
+
+.v2-disease-weakest-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.045);
+  margin-bottom: 26px;
+}
+
+.v2-disease-weakest-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--perf-danger);
+}
+
+.v2-disease-weakest-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.v2-disease-weakest-details > span,
+.v2-disease-weakest-score > span {
+  display: block;
+  color: var(--perf-muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.v2-disease-weakest-details h3 {
+  color: var(--perf-text);
+  font-size: 20px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.v2-disease-weakest-details p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 7px;
+}
+
+.v2-disease-weakest-score {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.v2-disease-weakest-score > strong {
+  font-size: 29px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ========================================
+   DISEASE CHART CONTROLS
+======================================== */
+
+.v2-disease-chart-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.v2-disease-chart-controls h3 {
+  color: var(--perf-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.v2-disease-chart-controls p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.v2-disease-colour-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 14px;
+  border: 1px solid var(--perf-border);
+  border-radius: 9px;
+  background: var(--perf-bg);
+  margin-bottom: 22px;
+}
+
+.v2-disease-colour-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--perf-muted);
+  font-size: 11px;
+}
+
+.v2-disease-colour-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+
+/* ========================================
+   DISEASE PERFORMANCE TABLE
+======================================== */
+
+.v2-disease-table {
+  min-width: 760px;
+}
+
+.v2-disease-table tbody th {
+  font-weight: 550;
+  color: var(--perf-text);
+}
+
+.v2-disease-metric-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 100px;
+}
+
+.v2-disease-metric-cell > strong {
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-disease-metric-track {
+  height: 5px;
+}
+
+
+/* ========================================
+   EVALUATION METHODOLOGY
+======================================== */
+
+.v2-methodology-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.v2-methodology-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--perf-border);
+  border-radius: 12px;
+  background: var(--perf-bg);
+  min-width: 0;
+}
+
+.v2-methodology-card > span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: rgba(13, 148, 136, 0.13);
+  color: var(--perf-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.v2-methodology-card h3 {
+  color: var(--perf-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.v2-methodology-card > strong {
+  color: var(--perf-accent);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.v2-methodology-card > p {
+  color: var(--perf-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* ========================================
+   MODEL LIMITATIONS
+======================================== */
+
+.v2-limitations-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.v2-limitation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 16px;
+  border: 1px solid var(--perf-border);
+  border-radius: 10px;
+  background: var(--perf-bg);
+}
+
+.v2-limitation-item > svg {
+  flex-shrink: 0;
+  color: var(--perf-warning);
+}
+
+.v2-limitation-item > p {
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.v2-performance-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  color: var(--perf-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.v2-performance-text-link:hover {
+  color: #99f6e4;
+  text-decoration: underline;
+}
+
+
+/* ========================================
+   PERFORMANCE FOOTER
+======================================== */
+
+.v2-performance-footer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--perf-border);
+  border-radius: 12px;
+  background: var(--perf-surface);
+}
+
+.v2-performance-footer > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.v2-performance-footer span {
+  color: var(--perf-muted);
+  font-size: 11px;
+}
+
+.v2-performance-footer strong {
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+.v2-performance-page button:focus-visible,
+.v2-performance-page a:focus-visible,
+.v2-performance-page select:focus-visible,
+.v2-performance-page
+.v2-comparison-table-wrapper:focus-visible {
+  outline: 2px solid var(--perf-accent);
+  outline-offset: 3px;
+}
+
+
+/* ========================================
+   LARGE LAPTOP RESPONSIVENESS
+======================================== */
+
+@media (max-width: 1450px) {
+
+  .v2-performance-metrics-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .v2-outcome-metrics-grid,
+  .v2-disease-summary-grid,
+  .v2-methodology-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+
+/* ========================================
+   TABLET RESPONSIVENESS
+======================================== */
+
+@media (max-width: 1150px) {
+
+  .v2-performance-hero {
+    padding: 28px;
+    gap: 22px;
+  }
+
+  .v2-performance-metrics-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .v2-accuracy-chart-legend {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .v2-outcome-chart-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-outcome-legend {
+    display: grid;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .v2-performance-footer {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+
+/* ========================================
+   MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 700px) {
+
+  .v2-performance-page {
+    gap: 18px;
+  }
+
+  .v2-performance-page .v2-panel {
+    padding: 18px;
+  }
+
+  .v2-performance-hero {
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+
+  .v2-performance-hero-content {
+    gap: 15px;
+  }
+
+  .v2-performance-hero-visual {
+    padding-top: 20px;
+    border-top: 1px solid var(--perf-border);
+  }
+
+  .v2-performance-hero-ring {
+    display: none;
+  }
+
+  .v2-performance-hero-actions {
+    width: 100%;
+  }
+
+  .v2-performance-hero-actions > * {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .v2-performance-primary-model,
+  .v2-disease-weakest-card {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+
+  .v2-performance-primary-accuracy,
+  .v2-disease-weakest-score {
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--perf-border);
+    text-align: left;
+  }
+
+  .v2-performance-section-header {
+    gap: 11px;
+  }
+
+  .v2-performance-section-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .v2-performance-section-header h2 {
+    font-size: 17px;
+  }
+
+  .v2-performance-section-header p {
+    font-size: 12px;
+  }
+
+  .v2-performance-metrics-grid,
+  .v2-outcome-metrics-grid,
+  .v2-disease-summary-grid {
+    gap: 10px;
+  }
+
+  .v2-performance-metric,
+  .v2-outcome-metric,
+  .v2-disease-summary-card {
+    padding: 15px;
+  }
+
+  .v2-performance-metric-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .v2-performance-metric-value,
+  .v2-outcome-metric > strong,
+  .v2-disease-summary-card > strong {
+    font-size: 23px;
+  }
+
+  .v2-performance-split-grid,
+  .v2-accuracy-summary-grid,
+  .v2-evaluation-topk-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-evaluation-metric-list,
+  .v2-limitations-list,
+  .v2-outcome-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-comparison-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .v2-comparison-search,
+  .v2-comparison-filter {
+    width: 100%;
+  }
+
+  .v2-accuracy-chart-controls {
+    flex-direction: column;
+  }
+
+  .v2-chart-control-group {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .v2-disease-chart-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .v2-accuracy-chart-container,
+  .v2-evaluation-chart-container,
+  .v2-disease-chart-container {
+    overflow-x: auto;
+  }
+
+  .v2-accuracy-chart-container
+  .recharts-responsive-container,
+
+  .v2-evaluation-chart-container
+  .recharts-responsive-container,
+
+  .v2-disease-chart-container
+  .recharts-responsive-container {
+    min-width: 480px;
+  }
+
+  .v2-outcome-chart-center > strong {
+    font-size: 29px;
+  }
+
+  .v2-outcome-chart-center > p {
+    font-size: 10px;
+  }
+
+  .v2-methodology-card {
+    padding: 16px;
+  }
+
+  .v2-performance-information {
+    padding: 14px;
+  }
+
+}
+
+
+/* ========================================
+   SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 400px) {
+
+  .v2-performance-page .v2-panel {
+    padding: 14px;
+  }
+
+  .v2-performance-hero {
+    padding: 18px;
+  }
+
+  .v2-performance-metrics-grid,
+  .v2-outcome-metrics-grid,
+  .v2-disease-summary-grid,
+  .v2-methodology-grid,
+  .v2-accuracy-chart-legend,
+  .v2-accuracy-range-summary,
+  .v2-performance-footer {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-performance-hero-actions {
+    flex-direction: column;
+  }
+
+  .v2-performance-primary-details h3,
+  .v2-disease-weakest-details h3 {
+    font-size: 17px;
+  }
+
+  .v2-performance-primary-icon,
+  .v2-disease-weakest-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .v2-outcome-chart-center > strong {
+    font-size: 25px;
+  }
+
+}
+
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .v2-performance-page *,
+  .v2-performance-page *::before,
+  .v2-performance-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+}

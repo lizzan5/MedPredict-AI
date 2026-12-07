@@ -70,3 +70,19 @@ Thumbs.db
 
 # Streamlit secrets
 .streamlit/secrets.toml
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+.vercel/
+
+# Environment variables
+.env.*
+!.env.example
+
+# Temporary backup files
+backend/main_v1_backup.py
+
+# Python cache and testing
+.pytest_cache/
+*.log

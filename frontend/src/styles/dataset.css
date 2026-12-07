@@ -1,0 +1,415 @@
+
+.v2-dataset-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.v2-dataset-page h2 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.v2-dataset-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  padding: 34px;
+  border: 1px solid var(--v2-border);
+  border-radius: 18px;
+  background: linear-gradient(
+    125deg,
+    #111d30,
+    #102a34,
+    #111d30
+  );
+}
+
+.v2-dataset-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--v2-accent);
+}
+
+.v2-dataset-hero h1 {
+  font-size: 36px;
+  margin: 16px 0;
+}
+
+.v2-dataset-hero p {
+  color: var(--v2-muted);
+  line-height: 1.7;
+  max-width: 700px;
+  margin-bottom: 24px;
+}
+
+.v2-dataset-hero > svg {
+  color: var(--v2-accent);
+  flex-shrink: 0;
+}
+
+.v2-dataset-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: rgba(245, 158, 11, 0.06);
+  border-radius: 12px;
+}
+
+.v2-dataset-notice > svg {
+  color: var(--v2-warning);
+  flex-shrink: 0;
+}
+
+.v2-dataset-notice strong {
+  color: var(--v2-warning);
+}
+
+.v2-dataset-notice p,
+.v2-dataset-description {
+  color: var(--v2-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 8px 0 20px;
+}
+
+.v2-dataset-notice p {
+  margin-bottom: 0;
+}
+
+.v2-dataset-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.v2-dataset-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--v2-border);
+  border-radius: 12px;
+  background: var(--v2-background);
+  min-width: 0;
+}
+
+.v2-dataset-metric svg {
+  color: var(--v2-accent);
+}
+
+.v2-dataset-metric span {
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.v2-dataset-metric strong {
+  font-size: 29px;
+  overflow-wrap: anywhere;
+}
+
+.v2-dataset-distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.v2-dataset-bar-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.v2-dataset-bar-track {
+  height: 12px;
+  background: var(--v2-border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.v2-dataset-bar-fill {
+  height: 100%;
+  background: var(--v2-primary);
+  border-radius: 20px;
+}
+
+.v2-dataset-category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.v2-dataset-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  min-height: 45px;
+  border: 1px solid var(--v2-border);
+  border-radius: 10px;
+  background: var(--v2-background);
+  flex: 1;
+  min-width: 0;
+}
+
+.v2-dataset-search svg {
+  color: var(--v2-muted);
+  flex-shrink: 0;
+}
+
+.v2-dataset-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--v2-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.v2-dataset-search:focus-within {
+  border-color: var(--v2-accent);
+}
+
+.v2-dataset-count {
+  font-size: 12px;
+  color: var(--v2-muted);
+  margin: 16px 0;
+}
+
+.v2-dataset-disease-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.v2-dataset-disease {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--v2-border);
+  border-radius: 9px;
+  background: var(--v2-background);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.v2-dataset-disease svg {
+  color: var(--v2-accent);
+  flex-shrink: 0;
+}
+
+.v2-dataset-filters {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.v2-dataset-filters select {
+  padding: 12px;
+  border: 1px solid var(--v2-border);
+  border-radius: 10px;
+  background: var(--v2-background);
+  color: var(--v2-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.v2-dataset-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--v2-border);
+  border-radius: 10px;
+}
+
+.v2-dataset-table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.v2-dataset-table th {
+  padding: 15px;
+  background: var(--v2-background);
+  color: var(--v2-muted);
+}
+
+.v2-dataset-table td {
+  padding: 15px;
+  border-top: 1px solid var(--v2-border);
+}
+
+.v2-dataset-table tbody tr:hover {
+  background: rgba(13, 148, 136, 0.05);
+}
+
+.v2-dataset-load {
+  margin: 20px auto 0;
+}
+
+.v2-dataset-files {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.v2-dataset-file {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--v2-border);
+  border-radius: 10px;
+  background: var(--v2-background);
+  overflow-wrap: anywhere;
+}
+
+.v2-dataset-file svg {
+  color: var(--v2-accent);
+  flex-shrink: 0;
+}
+
+.v2-dataset-file strong {
+  font-size: 13px;
+}
+
+.v2-dataset-file p {
+  font-size: 12px;
+  color: var(--v2-muted);
+  margin-top: 6px;
+}
+
+.v2-dataset-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.v2-dataset-timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--v2-border);
+  border-radius: 12px;
+  background: var(--v2-background);
+}
+
+.v2-dataset-step-number {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(13, 148, 136, 0.15);
+  color: var(--v2-accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.v2-dataset-timeline-item h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.v2-dataset-timeline-item p {
+  color: var(--v2-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.v2-dataset-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 1200px) {
+
+  .v2-dataset-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v2-dataset-disease-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 700px) {
+
+  .v2-dataset-hero {
+    padding: 22px;
+  }
+
+  .v2-dataset-hero h1 {
+    font-size: 28px;
+  }
+
+  .v2-dataset-hero > svg {
+    display: none;
+  }
+
+  .v2-dataset-page .v2-panel {
+    padding: 16px;
+  }
+
+  .v2-dataset-files,
+  .v2-dataset-disease-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-dataset-metric {
+    padding: 15px;
+  }
+
+  .v2-dataset-metric strong {
+    font-size: 23px;
+  }
+
+  .v2-dataset-filters {
+    flex-direction: column;
+  }
+
+}
+
+@media (max-width: 380px) {
+
+  .v2-dataset-metrics-grid,
+  .v2-dataset-category-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+.v2-dataset-disease-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.v2-dataset-disease-actions:empty {
+  display: none;
+}
+
+.v2-dataset-disease-actions button {
+  min-width: 150px;
+  justify-content: center;
+}

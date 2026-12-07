@@ -10,3 +10,29 @@ __pycache__/
 .ipynb_checkpoints/
 .vscode/
 .streamlit/secrets.toml
+
+# Accuracy upgrade dataset
+dataset/ddxplus/
+
+# Experimental model files
+models_v2/
+
+# Experimental outputs
+experiments/outputs/
+
+# Frontend
+node_modules/
+dist/
+.vercel/
+
+# Environment variables
+.env.*
+!.env.example
+
+# Temporary files
+backend/main_v1_backup.py
+.pytest_cache/
+*.log
+
+# Production testing environment
+venv_production/

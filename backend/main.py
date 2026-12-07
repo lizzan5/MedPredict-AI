@@ -7,6 +7,7 @@ from pathlib import Path
 import os
 import pandas as pd
 
+# Existing V1 imports
 from predict import predict_disease, symptoms, model
 
 from database import (
@@ -16,38 +17,70 @@ from database import (
     clear_history
 )
 
+# New V2 router
+from backend.routes_v2 import router as v2_router
+
+
+# --------------------------------------------------
+# 1. Application configuration
+# --------------------------------------------------
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "false").lower() == "true"
+
+PUBLIC_DEMO = (
+    os.getenv("PUBLIC_DEMO", "false").lower()
+    == "true"
+)
 
 app = FastAPI(
     title="MedPredict AI API",
-    description="Educational disease classification API",
-    version="1.0.0"
+    description=(
+        "Educational machine learning research API. "
+        "Supports V1 and V2 disease classification. "
+        "Not intended for medical diagnosis."
+    ),
+    version="2.0.0"
 )
 
-# Allow requests from React frontend
+
+# --------------------------------------------------
+# 2. CORS configuration
+# --------------------------------------------------
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:4173",
-    "http://127.0.0.1:4173",
-    *[
-        origin.strip()
-        for origin in os.getenv("FRONTEND_URL", "").split(",")
-        if origin.strip()
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+        *[
+            origin.strip()
+            for origin in os.getenv(
+                "FRONTEND_URL", ""
+            ).split(",")
+            if origin.strip()
+        ],
     ],
-],
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"]
 )
 
+
+# --------------------------------------------------
+# 3. Existing V1 database initialization
+# --------------------------------------------------
+
 initialize_database()
 
-# Serve existing visualization images
+
+# --------------------------------------------------
+# 4. Existing visualization files
+# --------------------------------------------------
+
 visualization_dir = BASE_DIR / "visualizations"
+
 visualization_dir.mkdir(exist_ok=True)
 
 app.mount(
@@ -57,47 +90,94 @@ app.mount(
 )
 
 
-# Request schema
+# --------------------------------------------------
+# 5. V2 router integration
+# --------------------------------------------------
+
+app.include_router(v2_router)
+
+
+# --------------------------------------------------
+# 6. Existing V1 request schema
+# --------------------------------------------------
+
 class PredictionRequest(BaseModel):
+
     symptoms: list[str]
+
     save_history: bool = False
 
 
+# --------------------------------------------------
+# 7. Root endpoint
+# --------------------------------------------------
+
 @app.get("/")
 def home():
+
     return {
+
         "message": "MedPredict AI API is running",
-        "status": "online"
+
+        "status": "online",
+
+        "version": "2.0.0",
+
+        "supported_versions": ["v1", "v2"],
+
+        "documentation": "/docs"
     }
 
 
+# --------------------------------------------------
+# 8. Existing V1 statistics endpoint
+# --------------------------------------------------
+
 @app.get("/api/stats")
 def get_stats():
+
     return {
+
         "symptoms": len(symptoms),
+
         "diseases": len(model.classes_),
+
         "algorithms": 5,
+
         "model": "Logistic Regression",
+
         "records": 304
     }
 
 
+# --------------------------------------------------
+# 9. Existing V1 symptoms endpoint
+# --------------------------------------------------
+
 @app.get("/api/symptoms")
 def get_symptoms():
+
     return {
+
         "symptoms": sorted(symptoms)
     }
 
+
+# --------------------------------------------------
+# 10. Existing V1 prediction endpoint
+# --------------------------------------------------
 
 @app.post("/api/predict")
 def predict(request: PredictionRequest):
 
     try:
+
         prediction, top_predictions = predict_disease(
             request.symptoms
         )
 
         if request.save_history and not PUBLIC_DEMO:
+
             save_prediction(
                 request.symptoms,
                 str(prediction),
@@ -105,9 +185,16 @@ def predict(request: PredictionRequest):
             )
 
         return {
+
             "prediction": str(prediction),
+
             "top_predictions": top_predictions,
-            "saved": request.save_history and not PUBLIC_DEMO,
+
+            "saved": (
+                request.save_history
+                and not PUBLIC_DEMO
+            ),
+
             "disclaimer": (
                 "Educational demonstration only. "
                 "Not a medical diagnosis."
@@ -115,23 +202,33 @@ def predict(request: PredictionRequest):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
 
+# --------------------------------------------------
+# 11. Existing V1 history endpoint
+# --------------------------------------------------
+
 @app.get("/api/history")
 def prediction_history():
+
     if PUBLIC_DEMO:
-       raise HTTPException(
-          status_code=403,
-          detail="History is disabled in the public demo."
-     )
+
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "History is disabled in the public demo."
+            )
+        )
 
     records = get_history()
 
     return [
+
         {
             "id": record[0],
             "symptoms": record[1],
@@ -139,31 +236,50 @@ def prediction_history():
             "score": record[3],
             "timestamp": record[4]
         }
+
         for record in records
     ]
 
 
+# --------------------------------------------------
+# 12. Existing V1 delete history endpoint
+# --------------------------------------------------
+
 @app.delete("/api/history")
 def delete_history():
+
     if PUBLIC_DEMO:
-       raise HTTPException(
-          status_code=403,
-          detail="History is disabled in the public demo."
-       )
+
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "History is disabled in the public demo."
+            )
+        )
 
     clear_history()
 
     return {
+
         "message": "History cleared successfully"
     }
 
 
+# --------------------------------------------------
+# 13. Existing V1 performance endpoint
+# --------------------------------------------------
+
 @app.get("/api/performance")
 def model_performance():
 
-    path = BASE_DIR / "models" / "model_comparison.csv"
+    path = (
+        BASE_DIR
+        / "models"
+        / "model_comparison.csv"
+    )
 
     if not path.exists():
+
         raise HTTPException(
             status_code=404,
             detail="Model comparison file not found"
