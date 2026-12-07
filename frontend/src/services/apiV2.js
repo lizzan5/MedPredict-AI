@@ -69,7 +69,7 @@ export async function getThresholds(signal) {
 }
 
 // -----------------------------------------------
-// 6. Disease classification
+// 6. Local disease classification
 // -----------------------------------------------
 
 export async function predictDisease(
@@ -91,22 +91,60 @@ export async function predictDisease(
 }
 
 // -----------------------------------------------
-// 7. Error handling
+// 7. Synthetic demo case catalog
+// -----------------------------------------------
+
+export async function getDemoCases(signal) {
+  const response = await api.get(
+    `${V2_PREFIX}/demo-cases`,
+    { signal }
+  );
+
+  return response.data;
+}
+
+// -----------------------------------------------
+// 8. Synthetic demo prediction
+// -----------------------------------------------
+
+export async function predictDemoCase(caseId, signal) {
+  if (
+    typeof caseId !== "string" ||
+    !caseId.trim()
+  ) {
+    throw new Error("Please select a synthetic case.");
+  }
+
+  const response = await api.post(
+    `${V2_PREFIX}/demo-cases/${encodeURIComponent(caseId)}/predict`,
+    null,
+    { signal }
+  );
+
+  return response.data;
+}
+
+// -----------------------------------------------
+// 9. Error handling
 // -----------------------------------------------
 
 export function getApiError(error) {
-  if (error.code === "ERR_CANCELED") {
+  if (error?.code === "ERR_CANCELED") {
     return "Request cancelled.";
   }
 
   if (
-    error.code === "ECONNABORTED" ||
-    error.code === "ETIMEDOUT"
+    error?.code === "ECONNABORTED" ||
+    error?.code === "ETIMEDOUT"
   ) {
     return "The server is taking too long to respond. Please try again.";
   }
 
-  if (!error.response) {
+  if (!error?.response) {
+    if (error?.message === "Please select a synthetic case.") {
+      return error.message;
+    }
+
     return "Unable to connect to the backend server.";
   }
 
@@ -118,10 +156,12 @@ export function getApiError(error) {
       return "Invalid evidence values. Please review your selections.";
 
     case 403:
-      return "This operation is not permitted.";
+      return typeof detail === "string"
+        ? detail
+        : "Custom predictions are disabled in the public demo. Please select a synthetic case.";
 
     case 404:
-      return "The requested resource is unavailable.";
+      return "The requested resource or synthetic case is unavailable.";
 
     case 422:
       return "Please check the required fields and input values.";
@@ -143,7 +183,7 @@ export function getApiError(error) {
 }
 
 // -----------------------------------------------
-// 8. Service exports
+// 10. Service exports
 // -----------------------------------------------
 
 const apiV2 = {
@@ -153,6 +193,8 @@ const apiV2 = {
   getPerformance,
   getThresholds,
   predictDisease,
+  getDemoCases,
+  predictDemoCase,
   getApiError,
 };
 

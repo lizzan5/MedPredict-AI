@@ -17,7 +17,7 @@ from database import (
     clear_history
 )
 
-# New V2 router
+# V2 router
 from backend.routes_v2 import router as v2_router
 
 
@@ -164,11 +164,24 @@ def get_symptoms():
 
 
 # --------------------------------------------------
-# 10. Existing V1 prediction endpoint
+# 10. V1 prediction endpoint with public protection
 # --------------------------------------------------
 
 @app.post("/api/predict")
 def predict(request: PredictionRequest):
+
+    # Disable unrestricted V1 predictions
+    # in the public educational demonstration.
+
+    if PUBLIC_DEMO:
+
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "V1 prediction is disabled in the public demo. "
+                "Please use the V2 synthetic demonstration."
+            )
+        )
 
     try:
 

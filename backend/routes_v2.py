@@ -1,7 +1,6 @@
-
 import json
 import logging
-from backend.config_v2 import MODEL_REPORT_PATH
+import os
 
 from pathlib import Path
 from functools import lru_cache
@@ -50,6 +49,72 @@ router = APIRouter(
 )
 
 logger = logging.getLogger(__name__)
+
+PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "false").strip().lower() == "true"
+
+# Fixed fictional inputs; never accept patient details on the demo route.
+DEMO_CASES = {
+    "insufficient": {
+        "title": "Insufficient evidence demonstration",
+        "age": 25, "sex": "M",
+        "evidences": {"E_91": True}, "top_k": 5,
+    },
+    "three-evidence": {
+        "title": "Three-evidence demonstration",
+        "age": 25, "sex": "M",
+        "evidences": {"E_91": True, "E_201": True, "E_97": True},
+        "top_k": 5,
+    },
+    "five-evidence": {
+        "title": "Five-evidence uncertainty demonstration",
+        "age": 25, "sex": "M",
+        "evidences": {
+            "E_91": True, "E_201": True, "E_97": True,
+            "E_59": 4, "E_55": ["V_89", "V_108"],
+        }, "top_k": 5,
+    },
+    "successful-ensemble": {
+        "title": "Successful ensemble classification",
+        "age": 75,
+        "sex": "F",
+        "evidences": {
+            "E_1": True,
+            "E_53": True,
+            "E_54": ["V_161"],
+            "E_55": ["V_129", "V_130"],
+            "E_56": 4,
+            "E_57": ["V_123"],
+            "E_58": 10,
+            "E_59": 2,
+            "E_114": True,
+            "E_201": True,
+            "E_204": "V_10",
+        },
+        "top_k": 5,
+    },
+}
+
+@router.get("/demo-cases")
+def demo_cases_v2():
+    return {
+        "public_demo": PUBLIC_DEMO,
+        "cases": [
+            {"id": case_id, **case}
+            for case_id, case in DEMO_CASES.items()
+        ],
+        "disclaimer": "Fictional examples only. Not a medical diagnosis.",
+    }
+
+@router.post("/demo-cases/{case_id}/predict", response_model=PredictionResponseV2)
+def predict_demo_case_v2(case_id: str):
+    case = DEMO_CASES.get(case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail="Unknown demo case.")
+    request = PredictionRequestV2.model_validate({
+        key: value for key, value in case.items() if key != "title"
+    })
+    return _run_prediction(request)
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -302,6 +367,15 @@ def thresholds_v2():
     response_model=PredictionResponseV2
 )
 def predict_v2(request: PredictionRequestV2):
+    if PUBLIC_DEMO:
+        raise HTTPException(
+            status_code=403,
+            detail="Custom predictions are disabled. Select a fictional demo case."
+        )
+    return _run_prediction(request)
+
+
+def _run_prediction(request: PredictionRequestV2):
 
     # Validate evidence-specific input.
 
@@ -391,6 +465,9 @@ def predict_v2(request: PredictionRequestV2):
 
 if __name__ == "__main__":
 
+    if PUBLIC_DEMO:
+        raise SystemExit("Run standalone local tests with PUBLIC_DEMO=false.")
+
     print("=" * 60)
     print("MEDPREDICT AI V2 - API ROUTES")
     print("=" * 60)
@@ -427,7 +504,9 @@ if __name__ == "__main__":
 
         ("GET", "/api/v2/thresholds"),
 
-        ("POST", "/api/v2/predict")
+        ("POST", "/api/v2/predict"),
+        ("GET", "/api/v2/demo-cases"),
+        ("POST", "/api/v2/demo-cases/{case_id}/predict")
     }
 
     assert registered == expected
@@ -687,7 +766,7 @@ if __name__ == "__main__":
     print("FINAL API ROUTES SUMMARY")
     print("=" * 60)
 
-    print("Registered endpoints: 6")
+    print("Registered endpoints: 8")
 
     print("Route registration: PASSED")
 
@@ -713,9 +792,9 @@ if __name__ == "__main__":
 
     print("Prediction history: DISABLED")
 
-    print("Existing V1 API: UNCHANGED")
+    print("V1 API: managed separately in main.py")
 
-    print("FastAPI integration: PENDING")
+    print("FastAPI integration: configured in main.py")
 
     print("\n" + "=" * 60)
     print("API ROUTES COMPLETED")
