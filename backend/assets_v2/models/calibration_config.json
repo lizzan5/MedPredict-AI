@@ -89,5 +89,12 @@
             "calibration_log_loss_before": 0.038163608855589067,
             "calibration_log_loss_after": 0.009430964946143525
         }
-    }
+    },
+    "enabled": false,
+    "deployment_ready": false,
+    "historical_only": true,
+    "calibration_model_version": "2.0.0",
+    "current_model_version": "2.1.0",
+    "reason": "Existing temperature scaling parameters were estimated before Random Forest optimization. They must not be applied to the optimized ensemble.",
+    "updated_at": "2026-12-08T06:50:20.202086+00:00"
 }

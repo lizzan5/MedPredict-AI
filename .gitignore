@@ -36,3 +36,7 @@ backend/main_v1_backup.py
 
 # Production testing environment
 venv_production/
+# Temporary optimization backups
+backend/main_memory_backup.py
+backend/predict_v2_memory_backup.py
+requirements-dev.txt

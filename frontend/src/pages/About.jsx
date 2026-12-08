@@ -29,7 +29,7 @@ import "../styles/about.css";
 const TECHNOLOGIES = [
   {
     icon: BrainCircuit,
-    title: "Machine Learning",
+    title: "Machine Learning & Research Experiments",
     tools: [
       "Python",
       "Scikit-learn",
@@ -67,6 +67,11 @@ const TECHNOLOGIES = [
     ],
   },
   {
+    icon: Github,
+    title: "Version Control & Deployment",
+    tools: ["Git", "GitHub", "Render", "Vercel"],
+  },
+  {
     icon: Database,
     title: "Data Engineering",
     tools: [
@@ -86,7 +91,7 @@ const ARCHITECTURE = [
     icon: Monitor,
     title: "React frontend",
     description:
-      "Interactive dashboards and structured evidence collection.",
+      "Interactive dashboards and fixed synthetic demo cases in public mode.",
   },
   {
     icon: Server,
@@ -104,7 +109,7 @@ const ARCHITECTURE = [
     icon: BrainCircuit,
     title: "Five-Model Ensemble",
     description:
-      "Combines predictions from five trained machine learning models.",
+      "Combines five trained models using equal-weight soft voting, with a memory-optimized Random Forest.",
   },
   {
     icon: ShieldCheck,
@@ -128,7 +133,9 @@ const FEATURES = [
   "Model agreement assessment",
   "Prediction withholding mechanism",
   "Incomplete-evidence robustness testing",
-  "Offline confidence calibration analysis",
+  "Historical offline confidence calibration analysis (V2.0)",
+  "Protected public demo with fixed synthetic cases",
+  "Memory-optimized Random Forest ensemble",
   "Duplicate and data leakage auditing",
   "Interactive model performance dashboards",
   "Responsive React user interface",
@@ -146,7 +153,7 @@ export default function About() {
 
   const accuracy =
     typeof performance?.clean_test_accuracy === "number"
-      ? `${(performance.clean_test_accuracy * 100).toFixed(2)}%`
+      ? `${(performance.clean_test_accuracy * 100).toFixed(4)}%`
       : "N/A";
 
 
@@ -175,13 +182,13 @@ export default function About() {
           </p>
 
           <span className="v2-about-version">
-            Version 2.0.0
+            Application version 2.0
           </span>
 
           <div className="v2-about-actions">
 
             <a
-              href="https://github.com/lizzan5/MedPredict-AI"
+              href="https://github.com/lizzan5/MedPredict-AI/tree/accuracy-upgrade"
               target="_blank"
               rel="noopener noreferrer"
               className="v2-primary-button"
@@ -264,6 +271,46 @@ export default function About() {
 
       </section>
 
+
+      {/* MODEL OPTIMIZATION */}
+      <section className="v2-panel">
+        <div className="v2-about-heading">
+          <Activity size={27} />
+          <h2>Model optimization & engineering achievements</h2>
+        </div>
+        <p>Model version: {report?.version ?? "N/A"}. The V2.1.0 optimization reduced the Random Forest from 200 to 75 trees while retaining five ensemble components.</p>
+        <div className="v2-about-statistics">
+          {[
+            ["Random Forest trees", "200 → 75"],
+            ["Local peak RAM reduction", "46.80%"],
+            ["Random Forest file size reduction", "62.63%"],
+            ["Optimized local peak RAM", "373.59 MiB"],
+            ["Clean test records", dataset?.clean_test_records?.toLocaleString("en-US") ?? "N/A"],
+            ["Clean synthetic test accuracy", accuracy],
+          ].map(([label, value]) => (
+            <article key={label} className="v2-about-stat">
+              <span>{label}</span>
+              <strong>{value}</strong>
+            </article>
+          ))}
+        </div>
+        <p>Local Windows benchmark: peak working set decreased from 702.20 MiB to 373.59 MiB. Random Forest file size decreased from 18.04 MiB to 6.74 MiB. These measurements are not verified cloud memory usage.</p>
+        <p>The optimized ensemble was selected using validation experiments and evaluated on the previously used clean synthetic test benchmark. Historical calibration results apply to the original ensemble; live calibration is disabled for the optimized model.</p>
+        <Link to="/performance" className="v2-secondary-button">
+          View evaluation results <ArrowRight size={17} />
+        </Link>
+      </section>
+
+      <section className="v2-panel">
+        <div className="v2-about-heading">
+          <ShieldCheck size={27} />
+          <h2>Protected public demonstration</h2>
+        </div>
+        <p>Public demo mode uses four predefined synthetic cases instead of accepting personal patient information. Provisional uncertainty checks can withhold model rankings. These checks are not clinically validated and do not establish patient safety.</p>
+        <Link to="/prediction" className="v2-secondary-button">
+          Explore synthetic demo <ArrowRight size={17} />
+        </Link>
+      </section>
 
       {/* SYSTEM ARCHITECTURE */}
 

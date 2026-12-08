@@ -8,7 +8,7 @@ from pathlib import Path
 
 PROJECT_NAME = "MedPredict AI"
 
-MODEL_VERSION = "2.0.0"
+MODEL_VERSION = "2.1.0"
 
 DATASET_NAME = "DDXPlus"
 

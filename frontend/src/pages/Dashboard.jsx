@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 
 import {
   Activity,
+  Cpu,
+  HardDrive,
   ArrowRight,
   BrainCircuit,
   HeartPulse,
@@ -70,14 +72,19 @@ export default function Dashboard() {
   const dataset = report.dataset;
   const performance = report.performance;
   const primaryModel = report.primary_model;
-  const calibration = report.calibration;
+  const calibration = report.calibration || {};
+  const optimization = report.optimization;
+  const version = report.version || "N/A";
+  const trees = primaryModel.random_forest_trees;
+  const mib = (value) => Number.isFinite(value) ? `${formatDecimal(value, 2)} MiB` : "N/A";
+  const percent = (value) => Number.isFinite(value) ? `${formatDecimal(value, 2)}%` : "N/A";
 
   const modelNames = primaryModel.components || [];
   const modelWeights = primaryModel.weights || [];
 
   const chartData = (
     report.model_comparison || []
-  ).map((item) => ({
+  ).filter((item) => Number.isFinite(item.accuracy)).map((item) => ({
     name: item.model,
     Accuracy: Number(
       (item.accuracy * 100).toFixed(4)
@@ -89,7 +96,7 @@ export default function Dashboard() {
       icon: Target,
       label: "Benchmark accuracy",
       value: formatPercentage(
-        performance.clean_test_accuracy
+        performance.clean_test_accuracy, 4
       ),
       description: "Clean synthetic test dataset",
     },
@@ -115,7 +122,7 @@ export default function Dashboard() {
       value: formatNumber(
         dataset.clean_test_records
       ),
-      description: "Held-out benchmark evaluation",
+      description: "Clean comparative synthetic benchmark",
     },
     {
       icon: BrainCircuit,
@@ -142,7 +149,7 @@ export default function Dashboard() {
         <div className="v2-hero-content">
 
           <span className="v2-eyebrow">
-            ADVANCED MACHINE LEARNING PLATFORM
+            MEDPREDICT AI · VERSION {version}
           </span>
 
           <h1>
@@ -151,10 +158,8 @@ export default function Dashboard() {
           </h1>
 
           <p>
-            Explore evidence-based disease
-            classification using advanced
-            ensemble learning, probability
-            analysis and uncertainty handling.
+            Explore synthetic disease classification using ensemble learning,
+            model scores and uncertainty handling. Educational research only.
           </p>
 
           <div className="v2-hero-actions">
@@ -199,6 +204,54 @@ export default function Dashboard() {
         ))}
       </section>
 
+      {/* MODEL OPTIMIZATION */}
+      {optimization && (
+        <section className="v2-panel" style={{ marginBottom: 24 }}>
+          <div className="v2-section-heading">
+            <Cpu size={23} />
+            <div>
+              <h2>Model optimization</h2>
+              <p>Local Windows benchmark · cloud memory not verified</p>
+            </div>
+          </div>
+          <div className="v2-metrics-grid">
+            <MetricCard icon={Cpu} label="Peak RAM reduction"
+              value={percent(optimization.peak_ram_reduction_percent)}
+              description="Local process peak memory" />
+            <MetricCard icon={HardDrive} label="RF file size reduction"
+              value={percent(optimization.rf_size_reduction_percent)}
+              description="Serialized Random Forest asset" />
+            <MetricCard icon={Layers} label="Random Forest trees"
+              value={formatNumber(optimization.random_forest_trees)}
+              description={`Previously ${formatNumber(optimization.original_random_forest_trees)}`} />
+          </div>
+          <div className="v2-ensemble-list" style={{ marginTop: 20 }}>
+            {[
+              ["Original peak RAM", optimization.original_peak_ram_mib],
+              ["Optimized peak RAM", optimization.optimized_peak_ram_mib],
+            ].map(([label, value]) => (
+              <div className="v2-ensemble-row" key={label}>
+                <div className="v2-ensemble-label">
+                  <span>{label}</span><strong>{mib(value)}</strong>
+                </div>
+                {Number.isFinite(value) && (
+                  <div className="v2-weight-track">
+                    <div className="v2-weight-fill" style={{ width: `${Math.min(100, Math.max(0, value / Math.max(512, optimization.original_peak_ram_mib || 0, optimization.optimized_peak_ram_mib || 0) * 100))}%` }} />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="v2-summary-list">
+            <div className="v2-summary-row"><span>Original RF size</span><strong>{mib(optimization.original_rf_size_mib)}</strong></div>
+            <div className="v2-summary-row"><span>Optimized RF size</span><strong>{mib(optimization.optimized_rf_size_mib)}</strong></div>
+            <div className="v2-summary-row"><span>Render memory limit</span><strong>512 MiB</strong></div>
+            <div className="v2-summary-row"><span>Local headroom against limit</span><strong>{mib(Number.isFinite(optimization.optimized_peak_ram_mib) ? 512 - optimization.optimized_peak_ram_mib : null)}</strong></div>
+          </div>
+          <p className="v2-chart-note">{optimization.memory_scope}. Local measurements do not guarantee successful cloud deployment.</p>
+        </section>
+      )}
+
       {/* MODEL ARCHITECTURE */}
 
       <div className="v2-dashboard-two-column">
@@ -226,7 +279,7 @@ export default function Dashboard() {
                   key={name}
                 >
                   <div className="v2-ensemble-label">
-                    <span>{name}</span>
+                    <span>{name}{name === "Random Forest" && Number.isFinite(trees) ? ` (${trees} trees)` : ""}</span>
 
                     <strong>
                       {formatPercentage(weight, 0)}
@@ -364,8 +417,8 @@ export default function Dashboard() {
             <h2>Model comparison</h2>
 
             <p>
-              Accuracy across evaluated models
-              on the clean synthetic test dataset
+              Optimized ensemble and Random Forest, alongside unchanged
+              research models on the clean synthetic test dataset
             </p>
           </div>
         </div>
@@ -507,7 +560,7 @@ export default function Dashboard() {
             <div>
               <h2>Calibration research</h2>
               <p>
-                Full-evidence experimental results
+                Historical V2.0 full-evidence experiment
               </p>
             </div>
           </div>
@@ -564,14 +617,20 @@ export default function Dashboard() {
             <AlertTriangle size={19} />
 
             <p>
-              Calibration is disabled in live
-              predictions because real input
-              completeness is unknown.
+              Calibration is disabled in live predictions. These historical
+              results use the original 200-tree ensemble and do not
+              establish calibration for V2.1.0.
             </p>
           </div>
 
         </section>
       </div>
+      <section className="v2-panel" style={{ marginTop: 24 }}>
+        <div className="v2-calibration-notice">
+          <AlertTriangle size={19} />
+          <p>{report.medical_disclaimer || "Educational research only. Not a medical diagnosis."} All benchmark results are based on simulated records, not clinical validation.</p>
+        </div>
+      </section>
     </div>
   );
 }

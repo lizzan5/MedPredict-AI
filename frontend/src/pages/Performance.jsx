@@ -1,4 +1,3 @@
-
 import {
   BarChart3,
   BrainCircuit,
@@ -125,6 +124,10 @@ export default function Performance() {
       : [];
 
 
+  const uncertainty = report.uncertainty || {};
+  const percentage = (value) => Number.isFinite(value) ? formatPercentage(value, 4) : "N/A";
+  const count = (value) => Number.isFinite(value) ? formatNumber(value) : "N/A";
+
   return (
 
     <div className="v2-performance-page">
@@ -155,7 +158,7 @@ export default function Performance() {
             Explore the evaluation results,
             classification metrics, model
             comparisons and disease-level
-            limitations of MedPredict AI V2.
+            limitations of MedPredict AI model {report.version || "N/A"}.
           </p>
 
 
@@ -293,6 +296,14 @@ export default function Performance() {
           2. MODEL COMPARISON TABLE
       ===================================== */}
 
+      <div className="v2-performance-benchmark-notice">
+        <Info size={23} />
+        <div>
+          <strong>Benchmark scope</strong>
+          <p>The five-model ensemble now uses {primaryModel.random_forest_trees ?? "N/A"} Random Forest trees. Unchanged comparison models retain their original clean-test results. Unavailable metrics are not measured for this release. Official unfiltered test accuracy: {percentage(report.performance?.official_test_accuracy)}. Calibration is disabled; historical calibration and percentage-masking experiments refer to V2.0.</p>
+        </div>
+      </div>
+
       <ModelComparisonTable
         report={report}
       />
@@ -328,6 +339,30 @@ export default function Performance() {
       {/* =====================================
           6. DISEASE-WISE PERFORMANCE
       ===================================== */}
+
+      <section className="v2-panel v2-performance-methodology">
+        <div className="v2-performance-section-header">
+          <div className="v2-performance-section-icon"><ShieldCheck size={25} /></div>
+          <div><h2>Uncertainty evaluation</h2><p>Simulated threshold policy on the clean synthetic test dataset</p></div>
+        </div>
+        <div className="v2-methodology-grid">
+          {[
+            ["Coverage", percentage(uncertainty.coverage)],
+            ["Accepted accuracy", percentage(uncertainty.accepted_accuracy)],
+            ["Accepted predictions", count(uncertainty.accepted_predictions)],
+            ["Withheld predictions", count(uncertainty.withheld_predictions)],
+            ["Correct accepted", count(uncertainty.correct_accepted)],
+            ["Incorrect accepted", count(uncertainty.incorrect_accepted)],
+          ].map(([label, value]) => (
+            <article className="v2-methodology-card" key={label}>
+              <h3>{label}</h3><strong>{value}</strong>
+            </article>
+          ))}
+        </div>
+        <div className="v2-performance-information">
+          <Info size={21} /><div><strong>Research limitations</strong><p>Accepted accuracy excludes withheld predictions. Thresholds are provisional and not clinically validated. This offline simulation uses unrounded scores; live decisions may differ near thresholds.</p></div>
+        </div>
+      </section>
 
       <DiseasePerformance
         report={report}
@@ -472,10 +507,7 @@ export default function Performance() {
             </strong>
 
             <p>
-              The primary model was selected
-              using validation performance.
-              Final test results were not used
-              for additional model tuning.
+              The optimized model was selected using validation performance and local memory measurements. The clean test set was previously used for comparative research; it is not a new independent evaluation. Final test results were not used for additional model tuning.
             </p>
 
           </div>

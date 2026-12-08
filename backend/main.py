@@ -4,11 +4,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pathlib import Path
+
 import os
 import pandas as pd
-
-# Existing V1 imports
-from predict import predict_disease, symptoms, model
 
 from database import (
     initialize_database,
@@ -28,7 +26,7 @@ from backend.routes_v2 import router as v2_router
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 PUBLIC_DEMO = (
-    os.getenv("PUBLIC_DEMO", "false").lower()
+    os.getenv("PUBLIC_DEMO", "false").strip().lower()
     == "true"
 )
 
@@ -69,10 +67,13 @@ app.add_middleware(
 
 
 # --------------------------------------------------
-# 3. Existing V1 database initialization
+# 3. V1 database initialization
 # --------------------------------------------------
 
-initialize_database()
+# Skip database initialization in public demo mode.
+
+if not PUBLIC_DEMO:
+    initialize_database()
 
 
 # --------------------------------------------------
@@ -116,15 +117,10 @@ class PredictionRequest(BaseModel):
 def home():
 
     return {
-
         "message": "MedPredict AI API is running",
-
         "status": "online",
-
         "version": "2.0.0",
-
         "supported_versions": ["v1", "v2"],
-
         "documentation": "/docs"
     }
 
@@ -136,16 +132,28 @@ def home():
 @app.get("/api/stats")
 def get_stats():
 
+    # Use known V1 statistics in public mode
+    # without loading the original model.
+
+    if PUBLIC_DEMO:
+
+        return {
+            "symptoms": 132,
+            "diseases": 41,
+            "algorithms": 5,
+            "model": "Logistic Regression",
+            "records": 304
+        }
+
+    # Lazy-load V1 model only when required.
+
+    from predict import symptoms, model
+
     return {
-
         "symptoms": len(symptoms),
-
         "diseases": len(model.classes_),
-
         "algorithms": 5,
-
         "model": "Logistic Regression",
-
         "records": 304
     }
 
@@ -157,8 +165,23 @@ def get_stats():
 @app.get("/api/symptoms")
 def get_symptoms():
 
-    return {
+    if PUBLIC_DEMO:
 
+        import joblib
+
+        symptoms = joblib.load(
+            BASE_DIR / "models" / "symptoms.pkl"
+        )
+
+        return {
+            "symptoms": sorted(symptoms)
+        }
+
+    # Lazy-load V1 resources in local mode.
+
+    from predict import symptoms
+
+    return {
         "symptoms": sorted(symptoms)
     }
 
@@ -185,6 +208,11 @@ def predict(request: PredictionRequest):
 
     try:
 
+        # Lazy-load the V1 prediction engine.
+        # This import runs only in local mode.
+
+        from predict import predict_disease
+
         prediction, top_predictions = predict_disease(
             request.symptoms
         )
@@ -198,7 +226,6 @@ def predict(request: PredictionRequest):
             )
 
         return {
-
             "prediction": str(prediction),
 
             "top_predictions": top_predictions,
@@ -241,7 +268,6 @@ def prediction_history():
     records = get_history()
 
     return [
-
         {
             "id": record[0],
             "symptoms": record[1],
@@ -249,7 +275,6 @@ def prediction_history():
             "score": record[3],
             "timestamp": record[4]
         }
-
         for record in records
     ]
 
@@ -273,7 +298,6 @@ def delete_history():
     clear_history()
 
     return {
-
         "message": "History cleared successfully"
     }
 

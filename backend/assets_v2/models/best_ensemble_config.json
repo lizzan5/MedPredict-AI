@@ -67,7 +67,16 @@
         "Whooping cough"
     ],
     "validation_records": 19887,
-    "validation_accuracy": 0.9972343742143108,
-    "macro_f1": 0.996388038805323,
-    "log_loss": 0.038336818992641804
+    "validation_accuracy": 0.9971840901091165,
+    "macro_f1": 0.9963214156881501,
+    "log_loss": 0.03946125214547731,
+    "model_version": "2.1.0",
+    "random_forest_trees": 75,
+    "original_random_forest_trees": 200,
+    "optimized": true,
+    "optimization_method": "Random Forest estimator subset selection",
+    "calibration_enabled": false,
+    "random_forest_sha256": "923f2acfe21bb6e55fa6646cdb872e93c2364895f006047170889e675d5ed457",
+    "updated_at": "2026-12-08T06:50:20.202086+00:00",
+    "selection_basis": "Validation performance and local memory usage"
 }

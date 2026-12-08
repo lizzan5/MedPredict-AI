@@ -1,4 +1,4 @@
-
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -22,10 +22,10 @@ import {
 import LoadingState from "../components/v2/LoadingState";
 import ErrorState from "../components/v2/ErrorState";
 
-import ReliabilityOverview from "../components/v2/ReliabilityOverview";
+
 import RobustnessChart from "../components/v2/EvidenceRobustnessChart";
 import RobustnessComparisonTable from "../components/v2/RobustnessComparisonTable";
-import EvidenceSimulator from "../components/v2/EvidenceSimulator";
+
 import CalibrationAnalysis from "../components/v2/CalibrationAnalysis";
 import UncertaintyThresholds from "../components/v2/UncertaintyThresholds";
 import PredictionWithholding from "../components/v2/PredictionWithholding";
@@ -33,6 +33,63 @@ import ReliabilityLimitations from "../components/v2/ReliabilityLimitations";
 
 import "../styles/reliability.css";
 
+
+function percent(value) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? `${(value * 100).toFixed(2)}%` : "N/A";
+}
+
+function count(value) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? value.toLocaleString("en-US") : "N/A";
+}
+
+function OptimizedReliability({ report }) {
+  const [level, setLevel] = useState("5");
+  const experiment = report.optimized_reliability;
+  const rows = Array.isArray(experiment?.results) ? experiment.results : [];
+  const levels = ["3", "5", "7", "10", "all"];
+  const selected = rows.find(row => String(row.evidence_level) === level);
+  if (!rows.length) return <section className="v2-panel">Optimized reliability results unavailable.</section>;
+  return (
+    <section className="v2-panel" style={{ padding: 24 }}>
+      <h2>Optimized ensemble reliability — V{experiment.model_version}</h2>
+      <p>Random evidence-count masking on {count(experiment.validation_records)} synthetic validation records. Not live inference or clinical validation.</p>
+      <div style={{ overflowX: "auto", margin: "20px 0" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+          <thead><tr>{["Evidence groups", "Raw accuracy", "Accepted accuracy", "Coverage", "Incorrect accepted"].map(label => <th key={label} style={{padding: 12}}>{label}</th>)}</tr></thead>
+          <tbody>{levels.map(key => {
+            const row = rows.find(r => String(r.evidence_level) === key);
+            if (!row) return null;
+            return <tr key={key} style={{borderTop: "1px solid #263449"}}>
+              <td style={{padding: 12}}>{key === "all" ? "All available" : key}</td>
+              <td style={{padding: 12}}>{percent(row.raw_accuracy)}</td>
+              <td style={{padding: 12}}>{percent(row.accepted_accuracy)}</td>
+              <td style={{padding: 12}}>{percent(row.coverage)}</td>
+              <td style={{padding: 12}}>{count(row.incorrect_accepted)}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+      <h3>Evidence-count benchmark explorer</h3>
+      <label htmlFor="optimized-evidence-level">Evidence groups: </label>
+      <select id="optimized-evidence-level" value={level} onChange={e => setLevel(e.target.value)} style={{background: "#131e30", color: "#f1f5f9", padding: 10, border: "1px solid #263449", borderRadius: 8}}>
+        {levels.map(key => <option key={key} value={key}>{key === "all" ? "All available" : key}</option>)}
+      </select>
+      {selected && <>
+        <div style={{display: "grid", gap: 12, marginTop: 20}}>
+          {[["Raw accuracy", selected.raw_accuracy], ["Accepted accuracy", selected.accepted_accuracy], ["Coverage", selected.coverage]].map(([label, value]) => <div key={label}>
+            <div style={{display: "flex", justifyContent: "space-between"}}><span>{label}</span><strong>{percent(value)}</strong></div>
+            {typeof value === "number" && Number.isFinite(value) && <div style={{height: 9, background: "#263449", borderRadius: 8, marginTop: 8}}><div style={{height: "100%", width: `${Math.max(0, Math.min(100, value * 100))}%`, background: "#14b8a6", borderRadius: 8}} /></div>}
+          </div>)}
+        </div>
+        <p>Accepted: {count(selected.accepted_predictions)} · Withheld: {count(selected.withheld_predictions)} · Incorrect accepted: {count(selected.incorrect_accepted)}</p>
+        <p>Average active groups: {typeof selected.average_active_evidence === "number" ? selected.average_active_evidence.toFixed(2) : "N/A"}</p>
+      </>}
+      <p>Accepted accuracy excludes withheld predictions. N/A means no predictions were accepted or the metric is unavailable. The thresholds remain provisional.</p>
+    </section>
+  );
+}
 
 export default function Reliability() {
 
@@ -350,49 +407,17 @@ export default function Reliability() {
           1. RELIABILITY OVERVIEW
       ===================================== */}
 
-      <ReliabilityOverview
-        report={report}
-        thresholds={thresholdsError ? null : thresholds}
-        health={healthError ? null : health}
-      />
+      <OptimizedReliability report={report} />
 
-
-      {/* =====================================
-          2. EVIDENCE ROBUSTNESS CHART
-      ===================================== */}
-
-      <RobustnessChart
-        report={report}
-      />
-
-
-      {/* =====================================
-          3. ROBUSTNESS COMPARISON TABLE
-      ===================================== */}
-
-      <RobustnessComparisonTable
-        report={report}
-      />
-
-
-      {/* =====================================
-          4. INTERACTIVE EVIDENCE SIMULATOR
-      ===================================== */}
-
-      <EvidenceSimulator
-        report={report}
-      />
-
-
-      {/* =====================================
-          5. CONFIDENCE CALIBRATION
-      ===================================== */}
-
-      <CalibrationAnalysis
-        report={report}
-        health={healthError ? null : health}
-      />
-
+      {report.historical_research && (
+        <section className="v2-panel" style={{ padding: 24 }}>
+          <h2>Historical research — V2.0 (200 trees)</h2>
+          <p>Percentage-based masking on 20,000 synthetic test records and historical calibration results. These are not V2.1.0 measurements. Calibration remains disabled for the optimized model.</p>
+          <RobustnessChart report={{ ...report, ...report.historical_research, version: "2.0.0", primary_model: { ...report.primary_model, random_forest_trees: 200, optimized: false } }} />
+          <RobustnessComparisonTable report={{ ...report, ...report.historical_research, version: "2.0.0", primary_model: { ...report.primary_model, random_forest_trees: 200, optimized: false } }} />
+          <CalibrationAnalysis report={{ ...report, ...report.historical_research, version: "2.0.0", primary_model: { ...report.primary_model, random_forest_trees: 200, optimized: false } }} health={healthError ? null : health} />
+        </section>
+      )}
 
       {/* =====================================
           6. UNCERTAINTY THRESHOLDS
