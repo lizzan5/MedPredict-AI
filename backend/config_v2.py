@@ -109,9 +109,51 @@ MAX_AGE = 120
 
 ENABLE_CALIBRATION = False
 
+# --------------------------------------------------
+# Public access configuration
+# --------------------------------------------------
+
 PUBLIC_DEMO = (
-    os.getenv("PUBLIC_DEMO", "false").lower()
-    == "true"
+    os.getenv(
+        "PUBLIC_DEMO", "false"
+    ).strip().lower() == "true"
+)
+
+# --------------------------------------------------
+# Custom simulation configuration
+# --------------------------------------------------
+
+ENABLE_CUSTOM_SIMULATION = (
+    os.getenv(
+        "ENABLE_CUSTOM_SIMULATION", "false"
+    ).strip().lower() == "true"
+)
+
+# Maximum simulation requests per rate-limit window
+
+SIMULATION_RATE_LIMIT = 10
+
+# Rate-limit window in seconds
+
+SIMULATION_RATE_WINDOW_SECONDS = 60
+
+# Maximum simultaneous custom simulations
+
+SIMULATION_MAX_CONCURRENT_REQUESTS = 1
+
+# Maximum request size: 32 KiB
+
+SIMULATION_MAX_REQUEST_BYTES = 32768
+
+# Require acknowledgement before simulation
+
+SIMULATION_REQUIRE_ACKNOWLEDGEMENT = True
+
+SIMULATION_DISCLAIMER = (
+    "Custom Simulation is intended exclusively for "
+    "fictional research scenarios. Do not enter real "
+    "patient information or use model outputs for "
+    "medical decisions."
 )
 
 # --------------------------------------------------
@@ -177,6 +219,10 @@ def validate_assets():
     }
 
 
+# --------------------------------------------------
+# Configuration testing
+# --------------------------------------------------
+
 if __name__ == "__main__":
 
     print("=" * 60)
@@ -202,7 +248,38 @@ if __name__ == "__main__":
 
     print("Evidence groups:", EXPECTED_EVIDENCE_GROUPS)
 
-    print("Calibration enabled:", ENABLE_CALIBRATION)
+    print("\nCalibration enabled:", ENABLE_CALIBRATION)
+
+    print("Public demo enabled:", PUBLIC_DEMO)
+
+    print(
+        "Custom simulation enabled:",
+        ENABLE_CUSTOM_SIMULATION
+    )
+
+    print(
+        "Simulation rate limit:",
+        SIMULATION_RATE_LIMIT,
+        "requests per",
+        SIMULATION_RATE_WINDOW_SECONDS,
+        "seconds"
+    )
+
+    print(
+        "Maximum concurrent simulations:",
+        SIMULATION_MAX_CONCURRENT_REQUESTS
+    )
+
+    print(
+        "Maximum request size:",
+        SIMULATION_MAX_REQUEST_BYTES,
+        "bytes"
+    )
+
+    print(
+        "Acknowledgement required:",
+        SIMULATION_REQUIRE_ACKNOWLEDGEMENT
+    )
 
     print("\n" + "=" * 60)
     print("BACKEND CONFIGURATION COMPLETED")

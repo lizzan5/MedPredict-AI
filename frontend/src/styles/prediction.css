@@ -1247,3 +1247,490 @@
     transition: none !important;
   }
 }
+/* ========================================
+   STAGE 20G - PREDICTION MODE SELECTOR
+======================================== */
+
+.v2-prediction-mode-selector {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0 !important;
+}
+
+.v2-prediction-mode-button {
+  position: relative;
+  min-width: 0;
+  min-height: 112px;
+  overflow: hidden;
+  font: inherit;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.v2-prediction-mode-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--v2-accent) !important;
+  background: rgba(13, 148, 136, 0.08) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.v2-prediction-mode-button.active {
+  border-color: var(--v2-accent) !important;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(13, 148, 136, 0.16),
+      rgba(13, 148, 136, 0.03)
+    ) !important;
+  box-shadow: 0 0 20px rgba(13, 148, 136, 0.08);
+}
+
+.v2-prediction-mode-button.active::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--v2-accent);
+}
+
+.v2-prediction-mode-button strong {
+  color: var(--v2-text);
+  line-height: 1.5;
+}
+
+.v2-prediction-mode-button.active strong {
+  color: var(--v2-accent);
+}
+
+.v2-prediction-mode-button > div {
+  min-width: 0;
+}
+
+.v2-prediction-mode-button:disabled {
+  transform: none;
+  box-shadow: none;
+}
+
+
+/* ========================================
+   SYNTHETIC CASE SELECTION
+======================================== */
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  > label {
+  position: relative;
+  min-width: 0;
+  min-height: 100px;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  > label:hover:not(:has(input:disabled)) {
+  border-color: var(--v2-accent) !important;
+  background: rgba(13, 148, 136, 0.07) !important;
+}
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  > label:has(input:checked) {
+  border-color: var(--v2-accent) !important;
+  background: rgba(13, 148, 136, 0.12) !important;
+  box-shadow: 0 0 16px rgba(13, 148, 136, 0.06);
+}
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--v2-accent);
+}
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  label > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  h3 {
+  color: var(--v2-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  small {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+}
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.v2-prediction-page
+  [role="group"][aria-label="Synthetic cases"]
+  label:has(input:checked) h3 {
+  color: var(--v2-accent);
+}
+
+
+/* ========================================
+   RESEARCH ACKNOWLEDGEMENT PANEL
+======================================== */
+
+.v2-simulation-acknowledgement {
+  position: relative;
+  border-color: rgba(45, 212, 191, 0.18);
+}
+
+.v2-simulation-acknowledgement label {
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.v2-simulation-acknowledgement
+  label:hover:not(:has(input:disabled)) {
+  border-color: var(--v2-accent) !important;
+}
+
+.v2-simulation-acknowledgement
+  label:has(input:checked) {
+  background: rgba(13, 148, 136, 0.1) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+.v2-simulation-acknowledgement
+  input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: var(--v2-accent);
+  cursor: pointer;
+}
+
+.v2-simulation-acknowledgement
+  input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+
+.v2-simulation-acknowledgement label span {
+  color: var(--v2-text);
+  font-size: 13px !important;
+  line-height: 1.8 !important;
+}
+
+.v2-simulation-acknowledgement
+  .v2-field-hint {
+  padding-left: 2px;
+  font-size: 11px;
+}
+
+
+/* ========================================
+   ENHANCED ANALYSIS BUTTONS
+======================================== */
+
+.v2-prediction-page .v2-predict-button {
+  position: relative;
+  min-height: 50px;
+  border-radius: 10px;
+  font-size: 13px;
+  letter-spacing: 0.15px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.v2-prediction-page
+  .v2-predict-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 20px rgba(13, 148, 136, 0.22);
+}
+
+.v2-prediction-page
+  .v2-predict-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.v2-prediction-page .v2-reset-button {
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 12px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.v2-prediction-page
+  .v2-reset-button:hover:not(:disabled) {
+  border-color: var(--v2-accent);
+  color: var(--v2-accent);
+}
+
+.v2-prediction-page .v2-predict-button:disabled {
+  transform: none;
+  box-shadow: none;
+}
+
+
+/* ========================================
+   ANALYSIS INFORMATION
+======================================== */
+
+.v2-prediction-actions .v2-field-hint {
+  padding: 10px 12px;
+  margin: 0;
+  border-left: 2px solid rgba(245, 158, 11, 0.65);
+  border-radius: 0 6px 6px 0;
+  background: rgba(245, 158, 11, 0.04);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.v2-prediction-actions .v2-analysis-note {
+  padding: 10px 0 0;
+}
+
+.v2-prediction-actions
+  .v2-analysis-note
+  + .v2-analysis-note {
+  border-top: 1px solid var(--v2-border);
+}
+
+
+/* ========================================
+   EVIDENCE CARD ENHANCEMENTS
+======================================== */
+
+.v2-evidence-card {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.v2-evidence-card:hover {
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.v2-evidence-answered {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(13, 148, 136, 0.04),
+      transparent
+    ),
+    var(--v2-background);
+}
+
+.v2-selected-item {
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.v2-selected-item:hover {
+  border-color: rgba(45, 212, 191, 0.3);
+}
+
+.v2-checkbox-option:hover:not(:has(input:disabled)) {
+  border-color: var(--v2-accent);
+}
+
+
+/* ========================================
+   PANEL AND RESULT ALIGNMENT
+======================================== */
+
+.v2-prediction-page .v2-panel {
+  box-sizing: border-box;
+}
+
+.v2-prediction-main,
+.v2-prediction-side {
+  width: 100%;
+  min-width: 0;
+}
+
+.v2-prediction-page .v2-information-notice {
+  line-height: 1.8;
+}
+
+.v2-prediction-page .v2-result-preview,
+.v2-prediction-page .v2-result-primary,
+.v2-prediction-page .v2-result-list {
+  min-width: 0;
+}
+
+.v2-prediction-page .v2-result-row {
+  flex-wrap: wrap;
+}
+
+
+/* ========================================
+   LOADING ANIMATION
+======================================== */
+
+@keyframes v2-simulation-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.v2-prediction-page .v2-spin {
+  animation: v2-simulation-spin 0.9s linear infinite;
+}
+
+
+/* ========================================
+   RESPONSIVE - TABLET
+======================================== */
+
+@media (max-width: 1050px) {
+
+  .v2-prediction-mode-button {
+    min-height: 105px;
+  }
+
+  .v2-prediction-mode-selector {
+    gap: 12px !important;
+  }
+
+  .v2-prediction-main,
+  .v2-prediction-side {
+    gap: 18px;
+  }
+}
+
+
+/* ========================================
+   RESPONSIVE - MOBILE
+======================================== */
+
+@media (max-width: 700px) {
+
+  .v2-prediction-mode-selector {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .v2-prediction-mode-button {
+    min-height: 90px;
+    padding: 15px !important;
+    gap: 12px !important;
+  }
+
+  .v2-prediction-mode-button strong {
+    font-size: 14px !important;
+  }
+
+  .v2-prediction-mode-button span {
+    font-size: 11px !important;
+  }
+
+  .v2-prediction-page
+    [role="group"][aria-label="Synthetic cases"]
+    > label {
+    padding: 13px !important;
+    gap: 10px !important;
+    min-height: 85px;
+  }
+
+  .v2-prediction-page
+    [role="group"][aria-label="Synthetic cases"]
+    h3 {
+    font-size: 13px;
+  }
+
+  .v2-simulation-acknowledgement {
+    padding: 16px !important;
+  }
+
+  .v2-simulation-acknowledgement label {
+    padding: 12px !important;
+  }
+
+  .v2-simulation-acknowledgement label span {
+    font-size: 12px !important;
+  }
+
+  .v2-prediction-page .v2-predict-button,
+  .v2-prediction-page .v2-reset-button {
+    min-height: 46px;
+  }
+}
+
+
+/* ========================================
+   SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 400px) {
+
+  .v2-prediction-mode-button {
+    padding: 12px !important;
+  }
+
+  .v2-prediction-mode-button > div:first-child {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .v2-prediction-mode-button
+    > div:first-child svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .v2-prediction-actions .v2-field-hint {
+    font-size: 11px;
+  }
+}
+
+
+/* ========================================
+   ACCESSIBILITY - REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .v2-prediction-page .v2-prediction-mode-button,
+  .v2-prediction-page .v2-predict-button,
+  .v2-prediction-page .v2-reset-button {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .v2-prediction-page .v2-spin {
+    animation: none !important;
+  }
+}

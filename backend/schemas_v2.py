@@ -20,7 +20,8 @@ from backend.config_v2 import (
     MAX_AGE,
     DEFAULT_TOP_K,
     EXPECTED_DISEASES,
-    EXPECTED_EVIDENCE_GROUPS
+    EXPECTED_EVIDENCE_GROUPS,
+    SIMULATION_REQUIRE_ACKNOWLEDGEMENT
 )
 
 
@@ -136,42 +137,125 @@ class PredictionRequestV2(StrictSchema):
         return value
 
     model_config = ConfigDict(
-
         extra="forbid",
-
         allow_inf_nan=False,
-
         json_schema_extra={
-
             "examples": [
-
                 {
-
                     "age": 25,
-
                     "sex": "M",
-
                     "evidences": {
-
                         "E_91": True,
-
                         "E_201": True,
-
                         "E_97": True,
-
                         "E_59": 4,
-
                         "E_55": [
                             "V_89",
                             "V_108"
                         ]
                     },
-
                     "top_k": 5
                 }
             ]
         }
     )
+
+
+# --------------------------------------------------
+# 3A. Custom simulation request schema
+# --------------------------------------------------
+
+class SimulationRequestV2(PredictionRequestV2):
+
+    top_k: StrictInt = Field(
+        default=DEFAULT_TOP_K,
+        ge=1,
+        le=5,
+        description="Maximum ranked classifications"
+    )
+
+    acknowledge_simulation: StrictBool = Field(
+        ...,
+        description=(
+            "Confirmation that all inputs are fictional "
+            "and outputs will not be used for medical decisions."
+        )
+    )
+
+    @field_validator("acknowledge_simulation")
+    @classmethod
+    def validate_acknowledgement(cls, value):
+
+        if (
+            SIMULATION_REQUIRE_ACKNOWLEDGEMENT
+            and not value
+        ):
+
+            raise ValueError(
+                "You must acknowledge the fictional "
+                "simulation requirements before continuing."
+            )
+
+        return value
+
+    def to_prediction_request(self):
+
+        return PredictionRequestV2.model_validate(
+            self.model_dump(
+                exclude={"acknowledge_simulation"}
+            )
+        )
+
+    model_config = ConfigDict(
+        extra="forbid",
+        allow_inf_nan=False,
+        json_schema_extra={
+            "examples": [
+                {
+                    "age": 25,
+                    "sex": "M",
+                    "evidences": {
+                        "E_91": True,
+                        "E_201": True,
+                        "E_97": True
+                    },
+                    "top_k": 5,
+                    "acknowledge_simulation": True
+                }
+            ]
+        }
+    )
+
+
+# --------------------------------------------------
+# 3B. Custom simulation configuration response
+# --------------------------------------------------
+
+class SimulationConfigResponseV2(StrictSchema):
+
+    enabled: bool
+
+    public_demo: bool
+
+    acknowledgement_required: bool
+
+    rate_limit: int = Field(ge=1)
+
+    rate_window_seconds: int = Field(ge=1)
+
+    max_concurrent_requests: int = Field(ge=1)
+
+    max_request_bytes: int = Field(ge=1)
+
+    max_top_k: Literal[5] = 5
+
+    history_enabled: Literal[False] = False
+
+    calibration_enabled: Literal[False] = False
+
+    fictional_inputs_only: Literal[True] = True
+
+    disclaimer: str
 
 
 # --------------------------------------------------
@@ -276,15 +360,10 @@ class UncertaintyAssessmentV2(StrictSchema):
     def validate_checks(self):
 
         expected = {
-
             "evidence_quantity",
-
             "top_model_score",
-
             "score_margin",
-
             "model_agreement",
-
             "normalized_entropy"
         }
 
@@ -643,38 +722,68 @@ if __name__ == "__main__":
         guarded_predict_v2
     )
 
+    from backend.config_v2 import (
+        PUBLIC_DEMO,
+        ENABLE_CUSTOM_SIMULATION,
+        SIMULATION_RATE_LIMIT,
+        SIMULATION_RATE_WINDOW_SECONDS,
+        SIMULATION_MAX_CONCURRENT_REQUESTS,
+        SIMULATION_MAX_REQUEST_BYTES,
+        SIMULATION_DISCLAIMER
+    )
+
     print("=" * 60)
     print("MEDPREDICT AI V2 - API SCHEMAS")
     print("=" * 60)
 
+    passed = 0
+    failed = 0
+
+    def check(name, condition):
+
+        global passed, failed
+
+        if condition:
+
+            print(f"[PASS] {name}")
+            passed += 1
+
+        else:
+
+            print(f"[FAIL] {name}")
+            failed += 1
+
+    def check_invalid(name, schema, payload):
+
+        try:
+
+            schema.model_validate(payload)
+
+            check(name, False)
+
+        except ValidationError:
+
+            check(name, True)
+
     # ----------------------------------------------
-    # Test 1: Valid request
+    # Test 1: Valid prediction request
     # ----------------------------------------------
 
-    print("\n1. VALID REQUEST TEST")
+    print("\n1. VALID PREDICTION REQUEST")
 
     sample = {
-
         "age": 25,
-
         "sex": "M",
-
         "evidences": {
-
             "E_91": True,
-
             "E_201": True,
-
             "E_97": True,
-
             "E_59": 4,
-
             "E_55": [
                 "V_89",
                 "V_108"
             ]
         },
-
         "top_k": 5
     }
 
@@ -682,108 +791,96 @@ if __name__ == "__main__":
         sample
     )
 
-    assert type(
-        request.evidences["E_91"]
-    ) is bool
+    check(
+        "Valid prediction request",
+        request.age == 25
+        and request.sex == "M"
+    )
 
-    assert type(
-        request.evidences["E_59"]
-    ) is int
+    check(
+        "Boolean evidence preserved",
+        type(request.evidences["E_91"]) is bool
+    )
 
-    print(request.model_dump_json(indent=2))
-
-    print("Valid request: PASSED")
+    check(
+        "Integer evidence preserved",
+        type(request.evidences["E_59"]) is int
+    )
 
     # ----------------------------------------------
-    # Test 2: Invalid requests
+    # Test 2: Invalid prediction requests
     # ----------------------------------------------
 
-    print("\n2. INVALID REQUEST TESTS")
+    print("\n2. INVALID PREDICTION REQUESTS")
 
     invalid_cases = [
 
         (
-            "Negative age",
+            "Negative age rejected",
             {"age": -5}
         ),
 
         (
-            "Excessive age",
+            "Excessive age rejected",
             {"age": 150}
         ),
 
         (
-            "Boolean age",
+            "Boolean age rejected",
             {"age": True}
         ),
 
         (
-            "String age",
+            "String age rejected",
             {"age": "25"}
         ),
 
         (
-            "Invalid sex",
+            "Invalid sex rejected",
             {"sex": "INVALID"}
         ),
 
         (
-            "Invalid top_k",
+            "Invalid top_k rejected",
             {"top_k": 100}
         ),
 
         (
-            "String top_k",
+            "String top_k rejected",
             {"top_k": "5"}
         ),
 
         (
-            "Invalid evidence structure",
+            "Invalid evidence structure rejected",
             {"evidences": ["E_91"]}
         ),
 
         (
-            "Invalid evidence identifier",
+            "Invalid evidence identifier rejected",
             {"evidences": {"fever": True}}
         ),
 
         (
-            "Invalid evidence value type",
+            "Invalid evidence value rejected",
             {"evidences": {"E_91": 2.5}}
         ),
 
         (
-            "Unexpected request field",
+            "Unexpected field rejected",
             {"save_history": True}
         )
     ]
 
-    passed = 0
-
     for name, changes in invalid_cases:
 
-        invalid = {
-            **sample,
-            **changes
-        }
-
-        try:
-
-            PredictionRequestV2.model_validate(
-                invalid
-            )
-
-        except ValidationError:
-
-            print(f"{name}: PASSED")
-
-            passed += 1
-
-        else:
-
-            raise AssertionError(
-                f"{name}: FAILED"
-            )
+        check_invalid(
+            name,
+            PredictionRequestV2,
+            {
+                **sample,
+                **changes
+            }
+        )
 
     # ----------------------------------------------
     # Test 3: Insufficient evidence response
@@ -792,11 +889,8 @@ if __name__ == "__main__":
     print("\n3. INSUFFICIENT EVIDENCE RESPONSE")
 
     raw_empty = guarded_predict_v2(
-
         age=25,
-
         sex="M",
-
         evidences={}
     )
 
@@ -806,24 +900,27 @@ if __name__ == "__main__":
         )
     )
 
-    assert (
+    check(
+        "Insufficient evidence detected",
         empty_response.status
         == "insufficient_evidence"
     )
 
-    assert not empty_response.display_predictions
+    check(
+        "Insufficient evidence hides predictions",
+        not empty_response.display_predictions
+    )
 
-    assert not empty_response.inference_performed
-
-    print(
-        "Insufficient evidence response: PASSED"
+    check(
+        "Insufficient evidence skips inference",
+        not empty_response.inference_performed
     )
 
     # ----------------------------------------------
     # Test 4: Actual model response
     # ----------------------------------------------
 
-    print("\n4. ACTUAL MODEL RESPONSE TEST")
+    print("\n4. ACTUAL MODEL RESPONSE")
 
     raw_result = guarded_predict_v2(
         **request.model_dump()
@@ -835,105 +932,85 @@ if __name__ == "__main__":
         )
     )
 
-    print(response.model_dump_json(indent=2))
+    check(
+        "Actual model response validated",
+        response.inference_performed
+    )
 
-    assert response.status == "uncertain"
+    check(
+        "Uncertain result detected",
+        response.status == "uncertain"
+    )
 
-    assert response.prediction is None
+    check(
+        "Uncertain prediction withheld",
+        response.prediction is None
+    )
 
-    assert response.top_predictions == []
-
-    print("Actual model response: PASSED")
+    check(
+        "Uncertain rankings withheld",
+        response.top_predictions == []
+    )
 
     # ----------------------------------------------
-    # Test 5: Prevent withheld prediction leakage
+    # Test 5: Prediction leakage protection
     # ----------------------------------------------
 
-    print("\n5. PREDICTION LEAKAGE TEST")
+    print("\n5. PREDICTION LEAKAGE PROTECTION")
 
     invalid_response = {
-
         **raw_result,
-
         "prediction": "Example category",
-
         "top_predictions": [
-
             {
-
                 "rank": 1,
-
                 "disease": "Example category",
-
                 "score": 95.0
             }
         ]
     }
 
-    try:
-
-        PredictionResponseV2.model_validate(
-            invalid_response
-        )
-
-    except ValidationError:
-
-        print("Prediction leakage test: PASSED")
-
-    else:
-
-        raise AssertionError(
-            "Prediction leakage test: FAILED"
-        )
+    check_invalid(
+        "Withheld prediction leakage rejected",
+        PredictionResponseV2,
+        invalid_response
+    )
 
     # ----------------------------------------------
     # Test 6: Evidence catalog
     # ----------------------------------------------
 
-    print("\n6. EVIDENCE CATALOG TEST")
+    print("\n6. EVIDENCE CATALOG")
 
     evidences = get_available_evidences()
 
     catalog = EvidenceCatalogResponseV2(
-
         total=len(evidences),
-
         evidences=evidences
     )
 
-    assert catalog.total == (
-        EXPECTED_EVIDENCE_GROUPS
+    check(
+        "Evidence catalog validated",
+        catalog.total == EXPECTED_EVIDENCE_GROUPS
     )
-
-    print("Evidence categories:", catalog.total)
-
-    print("Evidence catalog: PASSED")
 
     # ----------------------------------------------
     # Test 7: Disease catalog
     # ----------------------------------------------
 
-    print("\n7. DISEASE CATALOG TEST")
+    print("\n7. DISEASE CATALOG")
 
     diseases = get_supported_diseases()
 
     disease_catalog = DiseaseCatalogResponseV2(
-
         total=len(diseases),
-
         diseases=diseases
     )
 
-    assert disease_catalog.total == (
-        EXPECTED_DISEASES
+    check(
+        "Disease catalog validated",
+        disease_catalog.total == EXPECTED_DISEASES
     )
-
-    print(
-        "Disease categories:",
-        disease_catalog.total
-    )
-
-    print("Disease catalog: PASSED")
 
     # ----------------------------------------------
     # Test 8: Mock displayed response
@@ -952,27 +1029,18 @@ if __name__ == "__main__":
     displayed["prediction"] = "Example category"
 
     displayed["top_predictions"] = [
-
         {
-
             "rank": 1,
-
             "disease": "Example category",
-
             "score": 95.0
         }
     ]
 
     displayed["evidence_assessment"].update({
-
         "status": "quantity_threshold_met",
-
         "active_evidence_groups": 15,
-
         "answered_evidences": 15,
-
         "preferred_additional_groups": 0,
-
         "message": "Mock evidence assessment."
     })
 
@@ -981,36 +1049,23 @@ if __name__ == "__main__":
     ]
 
     assessment.update({
-
         "status": "thresholds_met",
-
         "display_predictions": True,
-
         "passed_checks": 5,
-
         "reasons": [],
-
         "message": "Mock thresholds met."
     })
 
     for name, value in {
-
         "evidence_quantity": 15,
-
         "top_model_score": 95,
-
         "score_margin": 80,
-
         "model_agreement": 100,
-
         "normalized_entropy": 0.10
-
     }.items():
 
         assessment["checks"][name].update({
-
             "value": value,
-
             "passed": True
         })
 
@@ -1022,51 +1077,314 @@ if __name__ == "__main__":
         )
     )
 
-    assert validated.display_predictions
+    check(
+        "Displayed response validated",
+        validated.display_predictions
+        and len(validated.top_predictions) == 1
+    )
 
-    assert len(validated.top_predictions) == 1
+    # ----------------------------------------------
+    # Test 9: Valid simulation request
+    # ----------------------------------------------
 
-    print("Displayed response: PASSED")
+    print("\n9. VALID SIMULATION REQUEST")
+
+    simulation_sample = {
+        "age": 25,
+        "sex": "M",
+        "evidences": {
+            "E_91": True,
+            "E_201": True,
+            "E_97": True
+        },
+        "top_k": 5,
+        "acknowledge_simulation": True
+    }
+
+    simulation = (
+        SimulationRequestV2.model_validate(
+            simulation_sample
+        )
+    )
+
+    check(
+        "Valid simulation request",
+        simulation.age == 25
+        and simulation.acknowledge_simulation
+    )
+
+    # ----------------------------------------------
+    # Test 10: Prediction compatibility
+    # ----------------------------------------------
+
+    print("\n10. SIMULATION COMPATIBILITY")
+
+    converted = simulation.to_prediction_request()
+
+    check(
+        "Compatible with prediction request",
+        isinstance(
+            converted,
+            PredictionRequestV2
+        )
+    )
+
+    check(
+        "Acknowledgement excluded from model input",
+        "acknowledge_simulation"
+        not in converted.model_dump()
+    )
+
+    check(
+        "Simulation evidence preserved",
+        converted.evidences
+        == simulation_sample["evidences"]
+    )
+
+    original_extended = (
+        PredictionRequestV2.model_validate({
+            **converted.model_dump(),
+            "top_k": 10
+        })
+    )
+
+    check(
+        "Original ranking limit unchanged",
+        original_extended.top_k == 10
+    )
+
+    # ----------------------------------------------
+    # Test 11: Invalid simulation requests
+    # ----------------------------------------------
+
+    print("\n11. INVALID SIMULATION REQUESTS")
+
+    simulation_invalid_cases = [
+
+        (
+            "Simulation negative age rejected",
+            {"age": -1}
+        ),
+
+        (
+            "Simulation excessive age rejected",
+            {"age": 150}
+        ),
+
+        (
+            "Simulation boolean age rejected",
+            {"age": True}
+        ),
+
+        (
+            "Simulation string age rejected",
+            {"age": "25"}
+        ),
+
+        (
+            "Simulation invalid sex rejected",
+            {"sex": "INVALID"}
+        ),
+
+        (
+            "More than five rankings rejected",
+            {"top_k": 6}
+        ),
+
+        (
+            "Zero rankings rejected",
+            {"top_k": 0}
+        ),
+
+        (
+            "Simulation string top_k rejected",
+            {"top_k": "5"}
+        ),
+
+        (
+            "Simulation invalid evidence ID rejected",
+            {"evidences": {"fever": True}}
+        ),
+
+        (
+            "Simulation invalid evidence value rejected",
+            {"evidences": {"E_91": 2.5}}
+        ),
+
+        (
+            "Simulation invalid evidence structure rejected",
+            {"evidences": ["E_91"]}
+        ),
+
+        (
+            "String acknowledgement rejected",
+            {"acknowledge_simulation": "true"}
+        ),
+
+        (
+            "Numeric acknowledgement rejected",
+            {"acknowledge_simulation": 1}
+        ),
+
+        (
+            "Patient name field rejected",
+            {"patient_name": "Example"}
+        ),
+
+        (
+            "Email field rejected",
+            {"email": "example@example.com"}
+        ),
+
+        (
+            "Phone number field rejected",
+            {"phone": "0000000000"}
+        ),
+
+        (
+            "History storage request rejected",
+            {"save_history": True}
+        )
+    ]
+
+    if SIMULATION_REQUIRE_ACKNOWLEDGEMENT:
+
+        simulation_invalid_cases.append(
+            (
+                "False acknowledgement rejected",
+                {"acknowledge_simulation": False}
+            )
+        )
+
+    for name, changes in simulation_invalid_cases:
+
+        check_invalid(
+            name,
+            SimulationRequestV2,
+            {
+                **simulation_sample,
+                **changes
+            }
+        )
+
+    missing_acknowledgement = (
+        simulation_sample.copy()
+    )
+
+    missing_acknowledgement.pop(
+        "acknowledge_simulation"
+    )
+
+    check_invalid(
+        "Missing acknowledgement rejected",
+        SimulationRequestV2,
+        missing_acknowledgement
+    )
+
+    # ----------------------------------------------
+    # Test 12: Simulation configuration response
+    # ----------------------------------------------
+
+    print("\n12. SIMULATION CONFIGURATION")
+
+    configuration = SimulationConfigResponseV2(
+        enabled=ENABLE_CUSTOM_SIMULATION,
+        public_demo=PUBLIC_DEMO,
+        acknowledgement_required=(
+            SIMULATION_REQUIRE_ACKNOWLEDGEMENT
+        ),
+        rate_limit=SIMULATION_RATE_LIMIT,
+        rate_window_seconds=(
+            SIMULATION_RATE_WINDOW_SECONDS
+        ),
+        max_concurrent_requests=(
+            SIMULATION_MAX_CONCURRENT_REQUESTS
+        ),
+        max_request_bytes=(
+            SIMULATION_MAX_REQUEST_BYTES
+        ),
+        disclaimer=SIMULATION_DISCLAIMER
+    )
+
+    check(
+        "Simulation configuration validated",
+        configuration.max_top_k == 5
+    )
+
+    check(
+        "History storage disabled",
+        configuration.history_enabled is False
+    )
+
+    check(
+        "Calibration disabled",
+        configuration.calibration_enabled is False
+    )
+
+    check(
+        "Fictional input policy enabled",
+        configuration.fictional_inputs_only is True
+    )
+
+    check(
+        "Acknowledgement policy enabled",
+        configuration.acknowledgement_required
+        is True
+    )
+
+    print(
+        "\nSimulation configuration:"
+    )
+
+    print(
+        configuration.model_dump_json(
+            indent=2
+        )
+    )
 
     # ----------------------------------------------
     # Final summary
     # ----------------------------------------------
 
+    total = passed + failed
+
+    success_rate = (
+        passed / total * 100
+        if total else 0
+    )
+
     print("\n" + "=" * 60)
-    print("FINAL API SCHEMA SUMMARY")
+    print("FINAL API SCHEMA TEST SUMMARY")
     print("=" * 60)
 
-    print("Valid request: PASSED")
-
-    print(
-        f"Invalid request tests: "
-        f"{passed}/{len(invalid_cases)} passed"
-    )
-
-    print("Insufficient evidence response: PASSED")
-
-    print("Actual model response: PASSED")
-
-    print("Prediction leakage test: PASSED")
-
-    print("Evidence catalog: PASSED")
-
-    print("Disease catalog: PASSED")
-
-    print("Displayed response: PASSED")
-
-    print(
-        f"\nTotal tests: "
-        f"{passed + 7}/{len(invalid_cases) + 7}"
-        " passed"
-    )
+    print(f"Total tests : {total}")
+    print(f"Passed      : {passed}")
+    print(f"Failed      : {failed}")
+    print(f"Success rate: {success_rate:.2f}%")
 
     print("\nPydantic schema validation: ENABLED")
 
-    print("Prediction history storage: NOT INCLUDED")
+    print(
+        "Custom simulation enabled:",
+        ENABLE_CUSTOM_SIMULATION
+    )
+
+    print(
+        "Prediction history storage: NOT INCLUDED"
+    )
 
     print("Existing V1 API: UNCHANGED")
 
-    print("\n" + "=" * 60)
-    print("API SCHEMAS COMPLETED")
+    print("=" * 60)
+
+    if failed == 0:
+
+        print("ALL API SCHEMA TESTS PASSED")
+
+    else:
+
+        print("SOME API SCHEMA TESTS FAILED")
+
+        raise SystemExit(1)
+
     print("=" * 60)

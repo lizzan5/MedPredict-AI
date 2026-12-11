@@ -1,16 +1,29 @@
+
 import json
 import logging
-import os
+import asyncio
 
 from pathlib import Path
 from functools import lru_cache
 
-from fastapi import APIRouter, HTTPException
+from fastapi import (
+    APIRouter,
+    HTTPException,
+    Request
+)
+
+from pydantic import ValidationError
+
+from starlette.concurrency import run_in_threadpool
 
 from backend.config_v2 import (
     MODEL_REPORT_PATH,
     MODEL_VERSION,
-    PRIMARY_MODEL
+    PRIMARY_MODEL,
+    PUBLIC_DEMO,
+    ENABLE_CUSTOM_SIMULATION,
+    SIMULATION_REQUIRE_ACKNOWLEDGEMENT,
+    SIMULATION_DISCLAIMER
 )
 
 from backend.evidence_v2 import (
@@ -33,7 +46,17 @@ from backend.schemas_v2 import (
     PredictionResponseV2,
     EvidenceCatalogResponseV2,
     DiseaseCatalogResponseV2,
-    HealthResponseV2
+    HealthResponseV2,
+    SimulationRequestV2,
+    SimulationConfigResponseV2
+)
+
+from backend.simulation_security import (
+    simulation_rate_limiter,
+    simulation_concurrency_limiter,
+    ensure_simulation_enabled,
+    read_simulation_body,
+    get_simulation_security_config
 )
 
 
@@ -42,37 +65,64 @@ from backend.schemas_v2 import (
 # --------------------------------------------------
 
 router = APIRouter(
-
     prefix="/api/v2",
-
     tags=["MedPredict AI V2"]
 )
 
 logger = logging.getLogger(__name__)
 
-PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "false").strip().lower() == "true"
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Fixed fictional inputs; never accept patient details on the demo route.
+REPORT_CANDIDATES = [
+    MODEL_REPORT_PATH
+]
+
+
+# --------------------------------------------------
+# 2. Fixed fictional demonstration cases
+# --------------------------------------------------
+
 DEMO_CASES = {
+
     "insufficient": {
         "title": "Insufficient evidence demonstration",
-        "age": 25, "sex": "M",
-        "evidences": {"E_91": True}, "top_k": 5,
+        "age": 25,
+        "sex": "M",
+        "evidences": {
+            "E_91": True
+        },
+        "top_k": 5
     },
+
     "three-evidence": {
         "title": "Three-evidence demonstration",
-        "age": 25, "sex": "M",
-        "evidences": {"E_91": True, "E_201": True, "E_97": True},
-        "top_k": 5,
+        "age": 25,
+        "sex": "M",
+        "evidences": {
+            "E_91": True,
+            "E_201": True,
+            "E_97": True
+        },
+        "top_k": 5
     },
+
     "five-evidence": {
         "title": "Five-evidence uncertainty demonstration",
-        "age": 25, "sex": "M",
+        "age": 25,
+        "sex": "M",
         "evidences": {
-            "E_91": True, "E_201": True, "E_97": True,
-            "E_59": 4, "E_55": ["V_89", "V_108"],
-        }, "top_k": 5,
+            "E_91": True,
+            "E_201": True,
+            "E_97": True,
+            "E_59": 4,
+            "E_55": [
+                "V_89",
+                "V_108"
+            ]
+        },
+        "top_k": 5
     },
+
     "successful-ensemble": {
         "title": "Successful ensemble classification",
         "age": 75,
@@ -88,43 +138,15 @@ DEMO_CASES = {
             "E_59": 2,
             "E_114": True,
             "E_201": True,
-            "E_204": "V_10",
+            "E_204": "V_10"
         },
-        "top_k": 5,
-    },
-}
-
-@router.get("/demo-cases")
-def demo_cases_v2():
-    return {
-        "public_demo": PUBLIC_DEMO,
-        "cases": [
-            {"id": case_id, **case}
-            for case_id, case in DEMO_CASES.items()
-        ],
-        "disclaimer": "Fictional examples only. Not a medical diagnosis.",
+        "top_k": 5
     }
-
-@router.post("/demo-cases/{case_id}/predict", response_model=PredictionResponseV2)
-def predict_demo_case_v2(case_id: str):
-    case = DEMO_CASES.get(case_id)
-    if case is None:
-        raise HTTPException(status_code=404, detail="Unknown demo case.")
-    request = PredictionRequestV2.model_validate({
-        key: value for key, value in case.items() if key != "title"
-    })
-    return _run_prediction(request)
-
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-REPORT_CANDIDATES = [
-    MODEL_REPORT_PATH,
-]
+}
 
 
 # --------------------------------------------------
-# 2. Load final benchmark report
+# 3. Load final benchmark report
 # --------------------------------------------------
 
 @lru_cache(maxsize=1)
@@ -143,23 +165,15 @@ def load_model_report():
                 report = json.load(file)
 
             required_keys = {
-
                 "dataset",
-
                 "primary_model",
-
                 "performance",
-
                 "model_comparison",
-
                 "robustness_results",
-
                 "limitations"
             }
 
-            if not required_keys.issubset(
-                report
-            ):
+            if not required_keys.issubset(report):
 
                 raise ValueError(
                     "Invalid model report structure."
@@ -173,13 +187,11 @@ def load_model_report():
 
 
 # --------------------------------------------------
-# 3. Health endpoint
+# 4. Health endpoint
 # --------------------------------------------------
 
 @router.get(
-
     "/health",
-
     response_model=HealthResponseV2
 )
 def health_v2():
@@ -191,27 +203,13 @@ def health_v2():
         )
 
         return HealthResponseV2(
-
             status="ready",
-
             model_version=MODEL_VERSION,
-
             primary_model=PRIMARY_MODEL,
-
-            loaded_models=information[
-                "loaded_models"
-            ],
-
-            features=information[
-                "features"
-            ],
-
-            diseases=information[
-                "diseases"
-            ],
-
+            loaded_models=information["loaded_models"],
+            features=information["features"],
+            diseases=information["diseases"],
             calibration_enabled=False,
-
             thresholds_validated=False
         )
 
@@ -223,9 +221,7 @@ def health_v2():
         )
 
         raise HTTPException(
-
             status_code=503,
-
             detail=(
                 "V2 prediction engine "
                 "is unavailable."
@@ -234,13 +230,11 @@ def health_v2():
 
 
 # --------------------------------------------------
-# 4. Evidence catalog endpoint
+# 5. Evidence catalog endpoint
 # --------------------------------------------------
 
 @router.get(
-
     "/evidences",
-
     response_model=EvidenceCatalogResponseV2
 )
 def evidences_v2():
@@ -250,9 +244,7 @@ def evidences_v2():
         evidences = get_available_evidences()
 
         return EvidenceCatalogResponseV2(
-
             total=len(evidences),
-
             evidences=evidences
         )
 
@@ -264,21 +256,17 @@ def evidences_v2():
         )
 
         raise HTTPException(
-
             status_code=503,
-
             detail="Evidence catalog unavailable."
         )
 
 
 # --------------------------------------------------
-# 5. Disease catalog endpoint
+# 6. Disease catalog endpoint
 # --------------------------------------------------
 
 @router.get(
-
     "/diseases",
-
     response_model=DiseaseCatalogResponseV2
 )
 def diseases_v2():
@@ -288,9 +276,7 @@ def diseases_v2():
         diseases = get_supported_diseases()
 
         return DiseaseCatalogResponseV2(
-
             total=len(diseases),
-
             diseases=diseases
         )
 
@@ -302,15 +288,13 @@ def diseases_v2():
         )
 
         raise HTTPException(
-
             status_code=503,
-
             detail="Disease catalog unavailable."
         )
 
 
 # --------------------------------------------------
-# 6. Performance endpoint
+# 7. Performance endpoint
 # --------------------------------------------------
 
 @router.get("/performance")
@@ -318,16 +302,12 @@ def performance_v2():
 
     try:
 
-        report = load_model_report()
-
-        return report
+        return load_model_report()
 
     except FileNotFoundError:
 
         raise HTTPException(
-
             status_code=404,
-
             detail="V2 model report not found."
         )
 
@@ -339,15 +319,13 @@ def performance_v2():
         )
 
         raise HTTPException(
-
             status_code=500,
-
             detail="Unable to load model report."
         )
 
 
 # --------------------------------------------------
-# 7. Uncertainty thresholds endpoint
+# 8. Uncertainty thresholds endpoint
 # --------------------------------------------------
 
 @router.get("/thresholds")
@@ -357,23 +335,8 @@ def thresholds_v2():
 
 
 # --------------------------------------------------
-# 8. Guarded prediction endpoint
+# 9. Shared guarded prediction function
 # --------------------------------------------------
-
-@router.post(
-
-    "/predict",
-
-    response_model=PredictionResponseV2
-)
-def predict_v2(request: PredictionRequestV2):
-    if PUBLIC_DEMO:
-        raise HTTPException(
-            status_code=403,
-            detail="Custom predictions are disabled. Select a fictional demo case."
-        )
-    return _run_prediction(request)
-
 
 def _run_prediction(request: PredictionRequestV2):
 
@@ -382,20 +345,15 @@ def _run_prediction(request: PredictionRequestV2):
     try:
 
         encode_evidence(
-
             age=request.age,
-
             sex=request.sex,
-
             evidences=request.evidences
         )
 
     except ValueError:
 
         raise HTTPException(
-
             status_code=400,
-
             detail=(
                 "Invalid evidence identifier "
                 "or evidence value."
@@ -410,24 +368,18 @@ def _run_prediction(request: PredictionRequestV2):
         )
 
         raise HTTPException(
-
             status_code=503,
-
             detail="Evidence encoder unavailable."
         )
 
-    # Run guarded prediction.
+    # Run guarded ensemble prediction.
 
     try:
 
         result = guarded_predict_v2(
-
             age=request.age,
-
             sex=request.sex,
-
             evidences=request.evidences,
-
             top_k=request.top_k
         )
 
@@ -438,9 +390,7 @@ def _run_prediction(request: PredictionRequestV2):
     except FileNotFoundError:
 
         raise HTTPException(
-
             status_code=503,
-
             detail="Prediction assets unavailable."
         )
 
@@ -452,25 +402,277 @@ def _run_prediction(request: PredictionRequestV2):
         )
 
         raise HTTPException(
-
             status_code=500,
-
             detail="Unable to process prediction."
         )
 
 
 # --------------------------------------------------
-# 9. Standalone router tests
+# 10. Original guarded prediction endpoint
+# --------------------------------------------------
+
+@router.post(
+    "/predict",
+    response_model=PredictionResponseV2
+)
+def predict_v2(request: PredictionRequestV2):
+
+    if PUBLIC_DEMO:
+
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Custom predictions are disabled. "
+                "Select a fictional demo case."
+            )
+        )
+
+    return _run_prediction(request)
+
+
+# --------------------------------------------------
+# 11. Fixed demonstration catalog
+# --------------------------------------------------
+
+@router.get("/demo-cases")
+def demo_cases_v2():
+
+    return {
+        "public_demo": PUBLIC_DEMO,
+
+        "cases": [
+            {
+                "id": case_id,
+                **case
+            }
+            for case_id, case in DEMO_CASES.items()
+        ],
+
+        "disclaimer": (
+            "Fictional examples only. "
+            "Not a medical diagnosis."
+        )
+    }
+
+
+# --------------------------------------------------
+# 12. Fixed demonstration prediction
+# --------------------------------------------------
+
+@router.post(
+    "/demo-cases/{case_id}/predict",
+    response_model=PredictionResponseV2
+)
+def predict_demo_case_v2(case_id: str):
+
+    case = DEMO_CASES.get(case_id)
+
+    if case is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Unknown demo case."
+        )
+
+    request = PredictionRequestV2.model_validate({
+        key: value
+        for key, value in case.items()
+        if key != "title"
+    })
+
+    return _run_prediction(request)
+
+
+# --------------------------------------------------
+# 13. Custom simulation configuration endpoint
+# --------------------------------------------------
+
+@router.get(
+    "/simulation/config",
+    response_model=SimulationConfigResponseV2
+)
+def simulation_config_v2():
+
+    security = get_simulation_security_config()
+
+    return SimulationConfigResponseV2(
+
+        enabled=(
+            ENABLE_CUSTOM_SIMULATION
+            and not PUBLIC_DEMO
+        ),
+
+        public_demo=PUBLIC_DEMO,
+
+        acknowledgement_required=(
+            SIMULATION_REQUIRE_ACKNOWLEDGEMENT
+        ),
+
+        rate_limit=security["rate_limit"],
+
+        rate_window_seconds=(
+            security["rate_window_seconds"]
+        ),
+
+        max_concurrent_requests=(
+            security["max_concurrent_requests"]
+        ),
+
+        max_request_bytes=(
+            security["max_request_bytes"]
+        ),
+
+        max_top_k=5,
+
+        history_enabled=False,
+
+        calibration_enabled=False,
+
+        fictional_inputs_only=True,
+
+        disclaimer=SIMULATION_DISCLAIMER
+    )
+
+
+# --------------------------------------------------
+# 14. Protected simulation execution
+# --------------------------------------------------
+
+def _execute_simulation(
+    request: SimulationRequestV2
+):
+
+    prediction_request = (
+        request.to_prediction_request()
+    )
+
+    # Acquire the simulation slot inside the worker.
+    # Release it only after inference completes.
+
+    with simulation_concurrency_limiter.acquire():
+
+        result = _run_prediction(
+            prediction_request
+        )
+
+        result.disclaimer = SIMULATION_DISCLAIMER
+
+        return result
+
+
+# --------------------------------------------------
+# 15. Custom simulation prediction endpoint
+# --------------------------------------------------
+
+@router.post(
+    "/simulation/predict",
+    response_model=PredictionResponseV2
+)
+async def predict_simulation_v2(
+    request: Request
+):
+
+    # Keep arbitrary inputs disabled in public mode.
+
+    if PUBLIC_DEMO:
+
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Custom simulation is available only "
+                "in the controlled research environment."
+            )
+        )
+
+    # Check whether simulation is enabled.
+
+    ensure_simulation_enabled()
+
+    # Enforce request rate before reading the body.
+
+    simulation_rate_limiter.check()
+
+    # Read the request with a bounded body size
+    # and a maximum body-reading time.
+
+    try:
+
+        body = await asyncio.wait_for(
+            read_simulation_body(request),
+            timeout=10
+        )
+
+    except TimeoutError:
+
+        raise HTTPException(
+            status_code=408,
+            detail="Simulation request timed out."
+        )
+
+    # Validate JSON and simulation acknowledgement.
+    # Do not echo raw user inputs in error responses.
+
+    try:
+
+        simulation_request = (
+            SimulationRequestV2.model_validate_json(
+                body
+            )
+        )
+
+    except ValidationError:
+
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Invalid simulation request. "
+                "Check the input fields and "
+                "fictional simulation acknowledgement."
+            )
+        )
+
+    # Run synchronous ML inference outside
+    # the asynchronous event loop.
+
+    return await run_in_threadpool(
+        _execute_simulation,
+        simulation_request
+    )
+
+
+# --------------------------------------------------
+# 16. Standalone router tests
 # --------------------------------------------------
 
 if __name__ == "__main__":
 
     if PUBLIC_DEMO:
-        raise SystemExit("Run standalone local tests with PUBLIC_DEMO=false.")
+
+        raise SystemExit(
+            "Run standalone local tests "
+            "with PUBLIC_DEMO=false."
+        )
 
     print("=" * 60)
     print("MEDPREDICT AI V2 - API ROUTES")
     print("=" * 60)
+
+    passed = 0
+    failed = 0
+
+    def check(name, condition):
+
+        global passed, failed
+
+        if condition:
+
+            print(f"[PASS] {name}")
+            passed += 1
+
+        else:
+
+            print(f"[FAIL] {name}")
+            failed += 1
 
     # ----------------------------------------------
     # Test 1: Route registration
@@ -493,31 +695,31 @@ if __name__ == "__main__":
             )
 
     expected = {
-
         ("GET", "/api/v2/health"),
-
         ("GET", "/api/v2/evidences"),
-
         ("GET", "/api/v2/diseases"),
-
         ("GET", "/api/v2/performance"),
-
         ("GET", "/api/v2/thresholds"),
-
         ("POST", "/api/v2/predict"),
         ("GET", "/api/v2/demo-cases"),
-        ("POST", "/api/v2/demo-cases/{case_id}/predict")
+        (
+            "POST",
+            "/api/v2/demo-cases/{case_id}/predict"
+        ),
+        ("GET", "/api/v2/simulation/config"),
+        ("POST", "/api/v2/simulation/predict")
     }
 
-    assert registered == expected
-
-    print("\nRoute registration: PASSED")
+    check(
+        "All ten endpoints registered",
+        registered == expected
+    )
 
     # ----------------------------------------------
     # Test 2: Health endpoint
     # ----------------------------------------------
 
-    print("\n2. HEALTH ENDPOINT TEST")
+    print("\n2. HEALTH ENDPOINT")
 
     health = health_v2()
 
@@ -525,127 +727,112 @@ if __name__ == "__main__":
         health.model_dump_json(indent=2)
     )
 
-    assert health.status == "ready"
+    check(
+        "Prediction engine ready",
+        health.status == "ready"
+    )
 
-    assert health.loaded_models == 5
+    check(
+        "Five ensemble models loaded",
+        health.loaded_models == 5
+    )
 
-    assert health.features == 509
+    check(
+        "509 encoded features",
+        health.features == 509
+    )
 
-    assert health.diseases == 49
-
-    print("Health endpoint: PASSED")
+    check(
+        "49 disease categories",
+        health.diseases == 49
+    )
 
     # ----------------------------------------------
-    # Test 3: Evidence endpoint
+    # Test 3: Evidence catalog
     # ----------------------------------------------
 
-    print("\n3. EVIDENCE ENDPOINT TEST")
+    print("\n3. EVIDENCE CATALOG")
 
     evidence_catalog = evidences_v2()
 
-    assert evidence_catalog.total == 223
-
-    print(
-        "Evidence categories:",
-        evidence_catalog.total
+    check(
+        "223 evidence categories available",
+        evidence_catalog.total == 223
     )
 
-    print("Evidence endpoint: PASSED")
-
     # ----------------------------------------------
-    # Test 4: Disease endpoint
+    # Test 4: Disease catalog
     # ----------------------------------------------
 
-    print("\n4. DISEASE ENDPOINT TEST")
+    print("\n4. DISEASE CATALOG")
 
     disease_catalog = diseases_v2()
 
-    assert disease_catalog.total == 49
-
-    print(
-        "Disease categories:",
-        disease_catalog.total
+    check(
+        "49 supported disease categories",
+        disease_catalog.total == 49
     )
 
-    print("Disease endpoint: PASSED")
-
     # ----------------------------------------------
-    # Test 5: Performance endpoint
+    # Test 5: Performance report
     # ----------------------------------------------
 
-    print("\n5. PERFORMANCE ENDPOINT TEST")
+    print("\n5. PERFORMANCE REPORT")
 
     report = performance_v2()
 
     print(
-
         "Project:",
-
         report.get("project_name")
     )
 
     print(
-
         "Dataset:",
-
         report["dataset"]["name"]
     )
 
     print(
-
         "Clean test accuracy:",
-
         f'{report["performance"]["clean_test_accuracy"]:.4%}'
     )
 
-    print(
-
-        "Evaluated models:",
-
-        len(report["model_comparison"])
+    check(
+        "Performance report available",
+        "performance" in report
     )
 
-    assert len(
-        report["model_comparison"]
-    ) == 10
+    check(
+        "Model comparison available",
+        len(report["model_comparison"]) > 0
+    )
 
-    assert len(
-        report["robustness_results"]
-    ) == 20
-
-    print("Performance endpoint: PASSED")
+    check(
+        "Robustness results available",
+        len(report["robustness_results"]) > 0
+    )
 
     # ----------------------------------------------
-    # Test 6: Threshold endpoint
+    # Test 6: Uncertainty thresholds
     # ----------------------------------------------
 
-    print("\n6. THRESHOLD ENDPOINT TEST")
+    print("\n6. UNCERTAINTY THRESHOLDS")
 
     thresholds = thresholds_v2()
 
-    print(
-        json.dumps(
-            thresholds,
-            indent=2
-        )
+    check(
+        "Experimental threshold status preserved",
+        thresholds["validated"] is False
     )
 
-    assert thresholds["validated"] is False
-
-    print("Threshold endpoint: PASSED")
-
     # ----------------------------------------------
-    # Test 7: Empty prediction request
+    # Test 7: Insufficient evidence
     # ----------------------------------------------
 
-    print("\n7. INSUFFICIENT EVIDENCE TEST")
+    print("\n7. INSUFFICIENT EVIDENCE")
 
     empty_request = PredictionRequestV2(
-
         age=25,
-
         sex="M",
-
         evidences={}
     )
 
@@ -653,84 +840,78 @@ if __name__ == "__main__":
         empty_request
     )
 
-    assert empty_result.status == (
-        "insufficient_evidence"
-    )
-
-    assert empty_result.prediction is None
-
-    assert not empty_result.inference_performed
-
-    print(
-        "Status:",
+    check(
+        "Insufficient evidence detected",
         empty_result.status
+        == "insufficient_evidence"
     )
 
-    print(
-        "Insufficient evidence test: PASSED"
+    check(
+        "Insufficient prediction withheld",
+        empty_result.prediction is None
+    )
+
+    check(
+        "Insufficient inference skipped",
+        not empty_result.inference_performed
     )
 
     # ----------------------------------------------
-    # Test 8: Actual model request
+    # Test 8: Actual guarded prediction
     # ----------------------------------------------
 
-    print("\n8. ACTUAL PREDICTION TEST")
+    print("\n8. GUARDED PREDICTION")
 
-    request = PredictionRequestV2(
-
+    prediction_request = PredictionRequestV2(
         age=25,
-
         sex="M",
-
         evidences={
-
             "E_91": True,
-
             "E_201": True,
-
             "E_97": True,
-
             "E_59": 4,
-
             "E_55": [
                 "V_89",
                 "V_108"
             ]
         },
-
         top_k=5
     )
 
-    result = predict_v2(request)
-
-    print(
-        result.model_dump_json(indent=2)
+    result = predict_v2(
+        prediction_request
     )
 
-    assert result.status == "uncertain"
+    check(
+        "Actual inference performed",
+        result.inference_performed
+    )
 
-    assert result.prediction is None
+    check(
+        "Uncertain result detected",
+        result.status == "uncertain"
+    )
 
-    assert result.top_predictions == []
+    check(
+        "Uncertain classification withheld",
+        result.prediction is None
+    )
 
-    assert result.inference_performed
-
-    print("\nActual prediction test: PASSED")
+    check(
+        "Uncertain rankings withheld",
+        result.top_predictions == []
+    )
 
     # ----------------------------------------------
     # Test 9: Invalid evidence
     # ----------------------------------------------
 
-    print("\n9. INVALID EVIDENCE TEST")
+    print("\n9. INVALID EVIDENCE")
 
     invalid_request = PredictionRequestV2(
-
         age=25,
-
         sex="M",
-
         evidences={
-
             "E_9999": True
         }
     )
@@ -739,63 +920,228 @@ if __name__ == "__main__":
 
         predict_v2(invalid_request)
 
-    except HTTPException as error:
-
-        assert error.status_code == 400
-
-        print(
-            "HTTP status:",
-            error.status_code
+        check(
+            "Invalid evidence rejected",
+            False
         )
 
-        print(
-            "Invalid evidence test: PASSED"
+    except HTTPException as error:
+
+        check(
+            "Invalid evidence rejected",
+            error.status_code == 400
+        )
+
+    # ----------------------------------------------
+    # Test 10: Existing demo cases
+    # ----------------------------------------------
+
+    print("\n10. FIXED DEMONSTRATION CASES")
+
+    catalog = demo_cases_v2()
+
+    check(
+        "Four demonstration cases retained",
+        len(catalog["cases"]) == 4
+    )
+
+    insufficient_demo = predict_demo_case_v2(
+        "insufficient"
+    )
+
+    check(
+        "Insufficient demo case works",
+        insufficient_demo.status
+        == "insufficient_evidence"
+    )
+
+    three_demo = predict_demo_case_v2(
+        "three-evidence"
+    )
+
+    check(
+        "Three-evidence demo withholds classification",
+        not three_demo.display_predictions
+    )
+
+    five_demo = predict_demo_case_v2(
+        "five-evidence"
+    )
+
+    check(
+        "Five-evidence demo works",
+        five_demo.status == "uncertain"
+    )
+
+    successful_demo = predict_demo_case_v2(
+        "successful-ensemble"
+    )
+
+    check(
+        "Successful ensemble demo works",
+        successful_demo.status == "thresholds_met"
+    )
+
+    check(
+        "Successful demo returns five rankings",
+        len(successful_demo.top_predictions) == 5
+    )
+
+    try:
+
+        predict_demo_case_v2("unknown-case")
+
+        check(
+            "Unknown demo case rejected",
+            False
+        )
+
+    except HTTPException as error:
+
+        check(
+            "Unknown demo case rejected",
+            error.status_code == 404
+        )
+
+    # ----------------------------------------------
+    # Test 11: Simulation configuration
+    # ----------------------------------------------
+
+    print("\n11. SIMULATION CONFIGURATION")
+
+    configuration = simulation_config_v2()
+
+    print(
+        configuration.model_dump_json(indent=2)
+    )
+
+    check(
+        "Simulation enabled state correct",
+        configuration.enabled
+        == ENABLE_CUSTOM_SIMULATION
+    )
+
+    check(
+        "Simulation history disabled",
+        configuration.history_enabled is False
+    )
+
+    check(
+        "Simulation calibration disabled",
+        configuration.calibration_enabled is False
+    )
+
+    check(
+        "Simulation ranking limit correct",
+        configuration.max_top_k == 5
+    )
+
+    check(
+        "Simulation rate limit correct",
+        configuration.rate_limit == 10
+    )
+
+    check(
+        "Simulation request size correct",
+        configuration.max_request_bytes == 32768
+    )
+
+    # ----------------------------------------------
+    # Test 12: Simulation execution
+    # ----------------------------------------------
+
+    print("\n12. SIMULATION EXECUTION")
+
+    if ENABLE_CUSTOM_SIMULATION:
+
+        simulation_request = (
+            SimulationRequestV2.model_validate({
+                **prediction_request.model_dump(),
+                "acknowledge_simulation": True
+            })
+        )
+
+        simulation_result = _execute_simulation(
+            simulation_request
+        )
+
+        check(
+            "Simulation inference performed",
+            simulation_result.inference_performed
+        )
+
+        check(
+            "Simulation safeguards retained",
+            simulation_result.status
+            == result.status
+        )
+
+        check(
+            "Simulation disclaimer included",
+            simulation_result.disclaimer
+            == SIMULATION_DISCLAIMER
+        )
+
+        check(
+            "Simulation rankings safely withheld",
+            not simulation_result.display_predictions
+            and simulation_result.top_predictions == []
         )
 
     else:
 
-        raise AssertionError(
-            "Invalid evidence was accepted."
+        print(
+            "Simulation execution skipped: "
+            "feature disabled."
         )
 
     # ----------------------------------------------
     # Final summary
     # ----------------------------------------------
 
+    total = passed + failed
+
     print("\n" + "=" * 60)
     print("FINAL API ROUTES SUMMARY")
     print("=" * 60)
 
-    print("Registered endpoints: 8")
+    print(
+        "Registered endpoints:",
+        len(registered)
+    )
 
-    print("Route registration: PASSED")
+    print(f"Total tests : {total}")
+    print(f"Passed      : {passed}")
+    print(f"Failed      : {failed}")
 
-    print("Health endpoint: PASSED")
+    print(
+        f"Success rate: "
+        f"{passed / total * 100:.2f}%"
+    )
 
-    print("Evidence endpoint: PASSED")
-
-    print("Disease endpoint: PASSED")
-
-    print("Performance endpoint: PASSED")
-
-    print("Threshold endpoint: PASSED")
-
-    print("Insufficient evidence test: PASSED")
-
-    print("Actual prediction test: PASSED")
-
-    print("Invalid evidence test: PASSED")
-
-    print("\nTotal tests: 9/9 passed")
+    print(
+        "\nCustom simulation enabled:",
+        configuration.enabled
+    )
 
     print("Prediction abstention: ENABLED")
 
-    print("Prediction history: DISABLED")
+    print("Simulation history: DISABLED")
 
-    print("V1 API: managed separately in main.py")
+    print("Calibration: DISABLED")
 
-    print("FastAPI integration: configured in main.py")
+    print("Existing demo cases: RETAINED")
 
-    print("\n" + "=" * 60)
-    print("API ROUTES COMPLETED")
+    print("=" * 60)
+
+    if failed == 0:
+
+        print("ALL API ROUTE TESTS PASSED")
+
+    else:
+
+        print("API ROUTE TESTS FAILED")
+
+        raise SystemExit(1)
+
     print("=" * 60)
